@@ -7,7 +7,7 @@ import { Tenant } from "@/api/entities";
 import { ManagementFee } from "@/api/entities";
 import { User } from "@/api/entities";
 import { Button } from "@/components/ui/button";
-import { Plus, RotateCcw, Building2, UserCheck, TrendingUp } from "lucide-react";
+import { Plus, RotateCcw, Building2, UserCheck, TrendingUp, AlertTriangle } from "lucide-react";
 import TransactionList from "@/components/transactions/TransactionList";
 import TransactionForm from "@/components/transactions/TransactionForm";
 import TransactionFilters from "@/components/transactions/TransactionFilters";
@@ -17,6 +17,7 @@ import ManagementFeePromptModal from "@/components/transactions/ManagementFeePro
 import { useToast } from "@/components/ui/use-toast";
 import { AnimatePresence, motion } from "framer-motion";
 import { createPageUrl } from "@/utils";
+import { Link } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useCurrency } from "@/components/contexts/CurrencyContext";
 import { convertCurrency, formatCurrency } from "@/components/utils/currency";
@@ -308,6 +309,23 @@ export default function TransactionsPage() {
         };
     }, [transactions, properties, currentUser]);
 
+    // Memoized lists for filter dropdowns, restricted to the current user's created items.
+    const userFilterProperties = useMemo(() => {
+        if (!currentUser || !Array.isArray(properties)) return [];
+        return properties.filter(p => p.created_by_user === currentUser.email);
+    }, [properties, currentUser]);
+
+    const userFilterOwners = useMemo(() => {
+        if (!currentUser || !Array.isArray(owners)) return [];
+        return owners.filter(o => o.created_by_user === currentUser.email);
+    }, [owners, currentUser]);
+
+    const userFilterTenants = useMemo(() => {
+        if (!currentUser || !Array.isArray(tenants)) return [];
+        return tenants.filter(t => t.created_by_user === currentUser.email);
+    }, [tenants, currentUser]);
+
+
     const filteredTransactions = useMemo(() => {
         if (!Array.isArray(properties)) return [];
 
@@ -391,13 +409,21 @@ export default function TransactionsPage() {
                             Track all your financial activities
                         </p>
                     </div>
-                    <Button 
-                        onClick={() => { setEditingTransaction(null); setShowForm(true); }}
-                        className="bg-gradient-to-r from-slate-800 to-slate-700 hover:from-slate-700 hover:to-slate-600 shadow-lg"
-                    >
-                        <Plus className="w-5 h-5 mr-2" />
-                        {t('addTransaction')}
-                    </Button>
+                    <div className="flex items-center gap-2">
+                        <Link to={createPageUrl("BouncedCheques")}>
+                            <Button variant="outline" className="bg-white">
+                                <AlertTriangle className="w-5 h-5 mr-2 text-blue-600" />
+                                {t('viewBouncedCheques')}
+                            </Button>
+                        </Link>
+                        <Button 
+                            onClick={() => { setEditingTransaction(null); setShowForm(true); }}
+                            className="bg-gradient-to-r from-slate-800 to-slate-700 hover:from-slate-700 hover:to-slate-600 shadow-lg"
+                        >
+                            <Plus className="w-5 h-5 mr-2" />
+                            {t('addTransaction')}
+                        </Button>
+                    </div>
                 </div>
 
                 <AnimatePresence>
@@ -410,8 +436,8 @@ export default function TransactionsPage() {
                         >
                             <TransactionForm
                                 transaction={editingTransaction}
-                                properties={properties}
-                                tenants={tenants}
+                                properties={userFilterProperties}
+                                tenants={userFilterTenants}
                                 financeAccounts={[]}
                                 onSubmit={handleSubmit}
                                 onCancel={() => {
@@ -459,9 +485,9 @@ export default function TransactionsPage() {
                         <TransactionFilters 
                             filters={filters}
                             onFiltersChange={setFilters}
-                            properties={properties || []}
-                            tenants={tenants || []}
-                            propertyOwners={owners || []}
+                            properties={userFilterProperties}
+                            tenants={userFilterTenants}
+                            propertyOwners={userFilterOwners}
                             searchTerm={searchTerm}
                             onSearchTermChange={setSearchTerm}
                         />

@@ -141,6 +141,12 @@ const translations = {
     noFavorites: 'No favorites yet. Click the',
     iconToAdd: 'icon next to any page to add it here.',
     
+    // Bounced Cheques
+    viewBouncedCheques: 'View Bounced Cheques',
+    bouncedCheques: 'Bounced Cheques',
+    bouncedChequesDescription: 'A list of all transactions where the cheque payment has bounced.',
+    backToTransactions: 'Back to Transactions',
+
     // Errors and success
     error: 'Error',
     success: 'Success',
@@ -274,6 +280,12 @@ const translations = {
     favorites: 'المفضلة',
     noFavorites: 'لا توجد مفضلة بعد. انقر على',
     iconToAdd: 'الرمز بجانب أي صفحة لإضافتها هنا.',
+
+    // Bounced Cheques
+    viewBouncedCheques: 'عرض الشيكات المرتجعة',
+    bouncedCheques: 'الشيكات المرتجعة',
+    bouncedChequesDescription: 'قائمة بجميع المعاملات التي تم فيها إرجاع دفع الشيك.',
+    backToTransactions: 'العودة إلى المعاملات',
     
     // Errors and success
     error: 'خطأ',
@@ -408,6 +420,12 @@ const translations = {
     favorites: 'Favoris',
     noFavorites: 'Aucun favori pour le moment. Cliquez sur',
     iconToAdd: 'l\'icône à côté de toute page pour l\'ajouter ici.',
+
+    // Bounced Cheques
+    viewBouncedCheques: 'Voir les chèques sans provision',
+    bouncedCheques: 'Chèques sans provision',
+    bouncedChequesDescription: 'Une liste de toutes les transactions où le paiement par chèque a été refusé.',
+    backToTransactions: 'Retour aux transactions',
     
     // Errors and success
     error: 'Erreur',
@@ -542,6 +560,12 @@ const translations = {
     favorites: 'Favoritos',
     noFavorites: 'Aún no hay favoritos. Haz clic en el',
     iconToAdd: 'ícono junto a cualquier página para agregarla aquí.',
+
+    // Bounced Cheques
+    viewBouncedCheques: 'Ver cheques sin fondos',
+    bouncedCheques: 'Cheques sin fondos',
+    bouncedChequesDescription: 'Una lista de todas las transacciones en las que el pago con cheque ha sido devuelto.',
+    backToTransactions: 'Volver a Transacciones',
     
     // Errors and success
     error: 'Error',

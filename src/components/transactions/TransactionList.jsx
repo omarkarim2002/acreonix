@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -25,6 +26,8 @@ const getStatusColor = (status) => {
       return "bg-red-100 text-red-800";
     case 'cancelled':
       return "bg-slate-100 text-slate-700";
+    case 'bounced_cheque':
+      return "bg-blue-100 text-blue-800";
     default:
       return "bg-slate-100 text-slate-700";
   }
@@ -74,7 +77,9 @@ export default function TransactionList({
       completed: { color: "bg-green-100 text-green-800 border-green-200", label: "Completed" },
       pending: { color: "bg-yellow-100 text-yellow-800 border-yellow-200", label: "Pending" },
       due: { color: "bg-red-100 text-red-800 border-red-200", label: "Due" },
-      cancelled: { color: "bg-gray-100 text-gray-800 border-gray-200", label: "Cancelled" }
+      cancelled: { color: "bg-gray-100 text-gray-800 border-gray-200", label: "Cancelled" },
+      bounced_cheque: { color: "bg-blue-100 text-blue-800 border-blue-200", label: "Bounced Cheque" },
+      cheque_pending: { color: "bg-orange-100 text-orange-800 border-orange-200", label: "Cheque Pending" }
     };
 
     const config = statusConfig[status] || { color: "bg-slate-100 text-slate-700 border-slate-200", label: status?.replace(/_/g, ' ') || 'Unknown' };
@@ -131,6 +136,8 @@ export default function TransactionList({
             );
             const isPastDue = new Date(transaction.date) < new Date() && transaction.status === 'due';
             const isPaid = transaction.status === 'completed';
+            const isBounced = transaction.status === 'bounced_cheque';
+            const isChequePending = transaction.status === 'cheque_pending';
             const isOriginalCurrency = transaction.currency === globalCurrency;
 
             return (
@@ -143,7 +150,7 @@ export default function TransactionList({
                 transition={{ duration: 0.3 }}
               >
                 <Card className={`bg-white/80 backdrop-blur-sm border-slate-200 shadow-lg hover:shadow-xl transition-all duration-300 ${
-                  isPastDue ? 'border-l-4 border-l-red-500' : isPaid ? 'border-l-4 border-l-green-500' : ''
+                  isBounced ? 'border-l-4 border-l-blue-500' : isPastDue ? 'border-l-4 border-l-red-500' : isPaid ? 'border-l-4 border-l-green-500' : isChequePending ? 'border-l-4 border-l-orange-500' : ''
                 }`}>
                   <CardContent className="p-6">
                     <div className="flex items-center justify-between">
@@ -169,9 +176,19 @@ export default function TransactionList({
                                     Overdue
                                   </Badge>
                                 )}
+                                {isBounced && (
+                                  <Badge className="bg-blue-100 text-blue-800 border-blue-200 border">
+                                    Bounced
+                                  </Badge>
+                                )}
                                 {isPaid && (
                                   <Badge className="bg-green-100 text-green-800 border-green-200 border">
                                     Paid
+                                  </Badge>
+                                )}
+                                {isChequePending && (
+                                  <Badge className="bg-orange-100 text-orange-800 border-orange-200 border">
+                                    Cheque Pending
                                   </Badge>
                                 )}
                               </div>
@@ -266,8 +283,8 @@ export default function TransactionList({
                           </Button>
                         )}
 
-                        {/* Status Change Dropdown for pending/due transactions */}
-                        {(transaction.status === 'pending' || transaction.status === 'due') && (
+                        {/* Status Change Dropdown */}
+                        {(transaction.status === 'pending' || transaction.status === 'due' || transaction.status === 'cheque_pending' || (transaction.status === 'completed' && transaction.payment_method === 'cheque')) && (
                           <Select
                             value={transaction.status}
                             onValueChange={(newStatus) => handleStatusChange(transaction, newStatus)}
@@ -276,10 +293,28 @@ export default function TransactionList({
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="completed">Mark as Paid</SelectItem>
-                              <SelectItem value="pending">Pending</SelectItem>
-                              <SelectItem value="due">Due</SelectItem>
-                              <SelectItem value="cancelled">Cancel</SelectItem>
+                              {/* Options for general pending/due items */}
+                              {(transaction.status === 'pending' || transaction.status === 'due') && (
+                                <>
+                                  <SelectItem value="completed">Mark as Paid</SelectItem>
+                                  <SelectItem value="pending">Pending</SelectItem>
+                                  <SelectItem value="due">Due</SelectItem>
+                                  <SelectItem value="cancelled">Cancel</SelectItem>
+                                </>
+                              )}
+                              
+                              {/* Options for pending cheques */}
+                              {transaction.status === 'cheque_pending' && (
+                                <>
+                                  <SelectItem value="completed">Mark as Cleared</SelectItem>
+                                  <SelectItem value="bounced_cheque">Mark as Bounced</SelectItem>
+                                </>
+                              )}
+
+                              {/* Option to mark a cleared cheque as bounced */}
+                              {transaction.status === 'completed' && transaction.payment_method === 'cheque' && (
+                                <SelectItem value="bounced_cheque">Mark as Bounced</SelectItem>
+                              )}
                             </SelectContent>
                           </Select>
                         )}

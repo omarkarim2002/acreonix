@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -109,6 +110,15 @@ export default function TransactionForm({
       }
       if (field === 'property_id') {
         newFormData.tenant_id = '';
+      }
+      // When payment method is changed to cheque, set status to pending.
+      // If changed away from cheque, revert to a sensible default.
+      if (field === 'payment_method') {
+        if (value === 'cheque') {
+          newFormData.status = 'cheque_pending';
+        } else if (prevData.payment_method === 'cheque') {
+          newFormData.status = 'completed';
+        }
       }
       return newFormData;
     });

@@ -254,6 +254,7 @@ export default function TransactionFilters({ filters, onFiltersChange, propertie
                   <SelectItem value="due">Due</SelectItem>
                   <SelectItem value="completed">Paid</SelectItem>
                   <SelectItem value="cancelled">Cancelled</SelectItem>
+                  <SelectItem value="bounced_cheque">Bounced Cheque</SelectItem>
                 </SelectContent>
               </Select>
             </div>
