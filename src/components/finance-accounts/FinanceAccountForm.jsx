@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -9,7 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { BookOpen, X } from "lucide-react";
 import { motion } from "framer-motion";
 
-export default function FinanceAccountForm({ account, accounts, onSubmit, onCancel }) {
+export default function FinanceAccountForm({ account, accounts = [], onSubmit, onCancel }) {
   const [formData, setFormData] = useState(account || {
     account_number: '',
     account_name: '',
@@ -34,7 +35,7 @@ export default function FinanceAccountForm({ account, accounts, onSubmit, onCanc
   };
 
   // Filter parent accounts to only show accounts of the same type (excluding self)
-  const potentialParents = accounts.filter(acc => 
+  const potentialParents = (accounts || []).filter(acc => 
     acc.account_type === formData.account_type && acc.id !== account?.id
   );
 

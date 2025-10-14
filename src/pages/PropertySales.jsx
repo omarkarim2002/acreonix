@@ -1,15 +1,13 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
-import { SaleProperty } from "@/api/entities";
-import { SalesManager } from "@/api/entities";
-import { SalePropertyOwner } from "@/api/entities";
-import { SalesAssignment } from "@/api/entities";
-import { User } from "@/api/entities";
+import { base44 } from "@/api/base44Client";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Plus, Building, User as UserIcon, Heart, CheckCircle } from "lucide-react";
 import PropertySaleForm from "../components/property-sales/PropertySaleForm";
 import PropertySaleCard from "../components/property-sales/PropertySaleCard";
 import PropertySaleFilters from "../components/property-sales/PropertySaleFilters";
+import MarkAsSoldModal from "../components/property-sales/MarkAsSoldModal";
 import { useToast } from "@/components/ui/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -18,23 +16,40 @@ import { useCurrency } from "@/components/contexts/CurrencyContext";
 import { convertCurrency, formatCurrency } from "@/components/utils/currency";
 
 export default function PropertySales() {
-  const [properties, setProperties] = useState([]);
-  const [managers, setManagers] = useState([]);
-  const [owners, setOwners] = useState([]);
-  const [assignments, setAssignments] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingProperty, setEditingProperty] = useState(null);
-  const [currentUser, setCurrentUser] = useState(null);
-  
+  const [sellingProperty, setSellingProperty] = useState(null);
+  const [acceptedOffer, setAcceptedOffer] = useState(null);
   const [activeTab, setActiveTab] = useState('active');
   const [favoriteIds, setFavoriteIds] = useState(new Set());
   const [filters, setFilters] = useState({});
 
+  const queryClient = useQueryClient();
   const { toast } = useToast();
   const { globalCurrency } = useCurrency();
 
-  const loadFavorites = useCallback(() => {
+  const { data: currentUser } = useQuery({
+    queryKey: ['currentUser'],
+    queryFn: () => base44.auth.me(),
+  });
+
+  const { data: salesData, isLoading } = useQuery({
+    queryKey: ['salesData'],
+    queryFn: async () => {
+      const [propertiesData, managersData, assignmentsData, ownersData] = await Promise.all([
+        base44.entities.SaleProperty.list('-created_date'),
+        base44.entities.SalesManager.list(),
+        base44.entities.SalesAssignment.list(),
+        base44.entities.SalePropertyOwner.list()
+      ]);
+      return { properties: propertiesData || [], managers: managersData || [], assignments: assignmentsData || [], owners: ownersData || [] };
+    },
+    initialData: { properties: [], managers: [], assignments: [], owners: [] }
+  });
+
+  const { properties, managers, owners, assignments } = salesData;
+
+  useEffect(() => {
     try {
       const savedFavorites = localStorage.getItem('acreonix_sale_favorites');
       if (savedFavorites) {
@@ -45,44 +60,48 @@ export default function PropertySales() {
     }
   }, []);
 
-  const loadData = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const user = await User.me();
-      setCurrentUser(user);
-      const [propertiesData, managersData, assignmentsData, ownersData] = await Promise.all([
-        SaleProperty.list('-created_date'),
-        SalesManager.list(),
-        SalesAssignment.list(),
-        SalePropertyOwner.list()
-      ]);
-      setProperties(propertiesData);
-      setManagers(managersData);
-      setAssignments(assignmentsData);
-      setOwners(ownersData);
-    } catch (error) {
-      console.error("Error loading sales data:", error);
-      toast({
-        title: "Error",
-        description: "Could not load sales data.",
-        variant: "destructive"
-      });
-    }
-    setIsLoading(false);
-  }, [toast]);
+  const updatePropertyMutation = useMutation({
+    mutationFn: ({ id, data }) => base44.entities.SaleProperty.update(id, data),
+  });
 
-  useEffect(() => {
-    loadData();
-    loadFavorites();
-  }, [loadData, loadFavorites]);
+  const createPropertyMutation = useMutation({
+    mutationFn: (data) => base44.entities.SaleProperty.create(data),
+  });
+  
+  const assignmentMutation = useMutation({
+    mutationFn: ({ sale_property_id, sales_manager_id }) => base44.entities.SalesAssignment.create({ sale_property_id, sales_manager_id, created_by_user: currentUser?.email }),
+  });
+
+  const deleteAssignmentMutation = useMutation({
+    mutationFn: (id) => base44.entities.SalesAssignment.delete(id),
+  });
+  
+  const createTransactionMutation = useMutation({
+    mutationFn: (data) => base44.entities.Transaction.create(data)
+  });
+
+  const updateOfferMutation = useMutation({
+    mutationFn: ({ id, data }) => base44.entities.SaleOffer.update(id, data)
+  });
+  
+  const deletePropertyMutation = useMutation({
+    mutationFn: (id) => base44.entities.SaleProperty.delete(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['salesData'] });
+      toast({ title: "Property Deleted" });
+    },
+    onError: (error) => {
+      console.error("Error deleting property:", error);
+      toast({ title: "Error", description: "Could not delete property.", variant: "destructive" });
+    }
+  });
 
   const handleSubmit = async (propertyData, selectedManagerIds) => {
     try {
-      // Ensure currentUser.email is used for tracking creator/modifier
       const dataWithUser = { ...propertyData, created_by_user: currentUser?.email };
       
       if (editingProperty) {
-        await SaleProperty.update(editingProperty.id, dataWithUser);
+        await updatePropertyMutation.mutateAsync({ id: editingProperty.id, data: dataWithUser });
         
         const existingAssignments = assignments.filter(a => a.sale_property_id === editingProperty.id);
         const existingManagerIds = existingAssignments.map(a => a.sales_manager_id);
@@ -91,53 +110,94 @@ export default function PropertySales() {
         const assignmentsToRemove = existingAssignments.filter(a => !selectedManagerIds.includes(a.sales_manager_id));
 
         await Promise.all([
-          // Create new assignments
-          ...managersToAdd.map(managerId => SalesAssignment.create({ sale_property_id: editingProperty.id, sales_manager_id: managerId, created_by_user: currentUser?.email })),
-          // Delete assignments that are no longer selected
-          ...assignmentsToRemove.map(assignment => SalesAssignment.delete(assignment.id))
+          ...managersToAdd.map(managerId => assignmentMutation.mutateAsync({ sale_property_id: editingProperty.id, sales_manager_id: managerId })),
+          ...assignmentsToRemove.map(assignment => deleteAssignmentMutation.mutateAsync(assignment.id))
         ]);
 
         toast({ title: "Property Updated Successfully" });
       } else {
-        const newProperty = await SaleProperty.create(dataWithUser);
-        // Create assignments for the newly created property
+        const newProperty = await createPropertyMutation.mutateAsync(dataWithUser);
         await Promise.all(
-          selectedManagerIds.map(managerId => SalesAssignment.create({
+          selectedManagerIds.map(managerId => assignmentMutation.mutateAsync({
             sale_property_id: newProperty.id,
             sales_manager_id: managerId,
-            created_by_user: currentUser?.email,
           }))
         );
         toast({ title: "Property Added Successfully" });
       }
       
+      queryClient.invalidateQueries({ queryKey: ['salesData'] });
       setShowForm(false);
       setEditingProperty(null);
-      loadData(); // Refresh data to show latest state
     } catch (error) {
       console.error("Error submitting property:", error);
-      toast({
-        title: "Error",
-        description: "Failed to submit property. Please try again.",
-        variant: "destructive"
-      });
+      toast({ title: "Error", description: "Failed to submit property.", variant: "destructive" });
     }
   };
 
-  const handleDelete = async (propertyId, propertyName) => {
-    if (window.confirm(`Are you sure you want to delete "${propertyName}"?`)) {
-      try {
-        await SaleProperty.delete(propertyId);
-        toast({ title: "Property Deleted" });
-        loadData(); // Refresh data to show latest state
-      } catch (error) {
-          console.error("Error deleting property:", error);
-        toast({
-          title: "Error",
-          description: "Could not delete property.",
-          variant: "destructive"
-        });
+  const handleFinalizeSale = async (saleDetails) => {
+    if (!sellingProperty) return;
+    
+    try {
+      await updatePropertyMutation.mutateAsync({
+        id: sellingProperty.id,
+        data: {
+          status: 'sold',
+          sold_price: parseFloat(saleDetails.sold_price),
+          sold_date: saleDetails.sold_date,
+          final_buyer_name: saleDetails.final_buyer_name,
+          sale_attachments: saleDetails.attachments,
+          modified_by_user: currentUser?.email,
+        }
+      });
+
+      await createTransactionMutation.mutateAsync({
+        sale_property_id: sellingProperty.id,
+        transaction_context: 'sale',
+        type: 'income',
+        category: 'sale_proceeds',
+        description: `Sale of property: ${sellingProperty.name}`,
+        amount: parseFloat(saleDetails.sold_price),
+        date: saleDetails.sold_date,
+        currency: saleDetails.currency,
+        payment_method: saleDetails.payment_method,
+        status: saleDetails.transaction_status,
+        cheque_due_date: saleDetails.cheque_due_date || null,
+        reference_number: saleDetails.reference_number,
+        created_by_user: currentUser?.email,
+      });
+
+      if (acceptedOffer) {
+        await updateOfferMutation.mutateAsync({ id: acceptedOffer.id, data: { status: 'accepted' } });
       }
+
+      toast({ title: "Sale Finalized!", description: "Property marked as sold and transaction created." });
+      setSellingProperty(null);
+      setAcceptedOffer(null);
+      queryClient.invalidateQueries({ queryKey: ['salesData'] });
+    } catch (error) {
+      console.error("Error finalizing sale:", error);
+      toast({ title: "Error", description: "Failed to finalize the sale.", variant: "destructive" });
+    }
+  };
+
+  const handleDelete = (propertyId, propertyName) => {
+    if (window.confirm(`Are you sure you want to delete "${propertyName}"?`)) {
+      deletePropertyMutation.mutate(propertyId);
+    }
+  };
+
+  const handleAcceptOffer = (offer) => {
+    const propertyToSell = properties.find(p => p.id === offer.sale_property_id);
+    if (propertyToSell) {
+      setAcceptedOffer(offer);
+      setSellingProperty(propertyToSell);
+    } else {
+      toast({
+        title: "Error",
+        description: "Could not find the associated property.",
+        variant: "destructive"
+      });
     }
   };
 
@@ -159,7 +219,6 @@ export default function PropertySales() {
     }
 
     return baseProps.filter(p => {
-      // Convert property's listing price to global currency for filtering
       const convertedPrice = p.listing_price ? convertCurrency(p.listing_price, p.currency, globalCurrency) : null;
 
       return (
@@ -195,7 +254,9 @@ export default function PropertySales() {
                 .filter(Boolean)}
               onEdit={() => { setEditingProperty(property); setShowForm(true); }}
               onDelete={() => handleDelete(property.id, property.name)}
-              onRefresh={loadData}
+              onMarkAsSold={() => setSellingProperty(property)}
+              onAcceptOffer={handleAcceptOffer}
+              onRefresh={() => queryClient.invalidateQueries({ queryKey: ['salesData'] })}
               globalCurrency={globalCurrency}
               convertCurrency={convertCurrency}
               formatCurrency={formatCurrency}
@@ -238,6 +299,7 @@ export default function PropertySales() {
               <PropertySaleForm
                 property={editingProperty}
                 owners={owners}
+                managers={managers}
                 onSubmit={handleSubmit}
                 onCancel={() => { setShowForm(false); setEditingProperty(null); }}
                 assignments={assignments}
@@ -286,6 +348,14 @@ export default function PropertySales() {
           )}
         </AnimatePresence>
       </div>
+
+      <MarkAsSoldModal
+        isOpen={!!sellingProperty}
+        onClose={() => { setSellingProperty(null); setAcceptedOffer(null); }}
+        property={sellingProperty}
+        offer={acceptedOffer}
+        onSubmit={handleFinalizeSale}
+      />
     </div>
   );
 }

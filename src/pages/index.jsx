@@ -92,6 +92,8 @@ import DataBackup from "./DataBackup";
 
 import BouncedCheques from "./BouncedCheques";
 
+import SalesTransactions from "./SalesTransactions";
+
 import { BrowserRouter as Router, Route, Routes, useLocation } from 'react-router-dom';
 
 const PAGES = {
@@ -187,6 +189,8 @@ const PAGES = {
     DataBackup: DataBackup,
     
     BouncedCheques: BouncedCheques,
+    
+    SalesTransactions: SalesTransactions,
     
 }
 
@@ -306,6 +310,8 @@ function PagesContent() {
                 <Route path="/DataBackup" element={<DataBackup />} />
                 
                 <Route path="/BouncedCheques" element={<BouncedCheques />} />
+                
+                <Route path="/SalesTransactions" element={<SalesTransactions />} />
                 
             </Routes>
         </Layout>

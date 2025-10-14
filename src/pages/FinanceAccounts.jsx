@@ -16,6 +16,8 @@ import FinanceAccountForm from "../components/finance-accounts/FinanceAccountFor
 import FinanceAccountCard from "../components/finance-accounts/FinanceAccountCard";
 import AccountDetailsModal from "../components/finance-accounts/AccountDetailsModal";
 import ShareFinanceAccountDialog from "../components/finance-accounts/ShareFinanceAccountDialog";
+import { useCurrency } from "@/components/contexts/CurrencyContext";
+import { convertCurrency, formatCurrency } from "@/components/utils/currency";
 
 export default function FinanceAccounts() {
   const [financeAccounts, setFinanceAccounts] = useState([]);
@@ -34,6 +36,8 @@ export default function FinanceAccounts() {
   const [activeTab, setActiveTab] = useState('my_accounts');
   const [isLoading, setIsLoading] = useState(true);
 
+  const { globalCurrency } = useCurrency();
+
   useEffect(() => {
     loadData();
   }, []);
@@ -47,11 +51,11 @@ export default function FinanceAccounts() {
 
       const [accountsData, transactionsData, sharesData] = await Promise.all([
         FinanceAccount.list(),
-        Transaction.filter({ created_by_user: userEmail }),
+        Transaction.filter({ created_by: userEmail }), // Changed from created_by_user
         FinanceAccountShare.list()
       ]);
 
-      const ownAccounts = accountsData.filter(acc => acc.created_by_user === userEmail);
+      const ownAccounts = accountsData.filter(acc => acc.created_by === userEmail); // Changed from created_by_user
       const acceptedShares = sharesData.filter(s => s.shared_with_email === userEmail && s.status === 'accepted');
       const sharedAccountIds = acceptedShares.map(s => s.finance_account_id);
       const sharedAccounts = accountsData.filter(acc => sharedAccountIds.includes(acc.id));
@@ -116,7 +120,7 @@ Please respond to this invitation below.`;
   const getAccountAccess = (account) => {
     if (!currentUser) return { type: 'unknown', label: 'Unknown', canEdit: false };
 
-    if (account.created_by_user === currentUser.email) {
+    if (account.created_by === currentUser.email) { // Changed from created_by_user
       return { type: 'owner', label: 'Owner', canEdit: true };
     }
     
@@ -134,12 +138,11 @@ Please respond to this invitation below.`;
 
   const handleSubmit = async (accountData) => {
     try {
-      const dataWithUser = { ...accountData, created_by_user: currentUser?.email };
-      
+      // Removed `dataWithUser` and `created_by_user` assignment, assuming API handles user assignment or `accountData` contains `created_by`
       if (editingAccount) {
-        await FinanceAccount.update(editingAccount.id, dataWithUser);
+        await FinanceAccount.update(editingAccount.id, accountData);
       } else {
-        await FinanceAccount.create(dataWithUser);
+        await FinanceAccount.create(accountData);
       }
       setShowForm(false);
       setEditingAccount(null);
@@ -179,14 +182,15 @@ Please respond to this invitation below.`;
     return transactions
       .filter(t => t.finance_account_id === accountId && t.status !== 'cheque_pending')
       .reduce((sum, t) => {
-        return t.type === 'income' ? sum + t.amount : sum - t.amount;
+        const amountInGlobalCurrency = convertCurrency(t.amount, t.currency, globalCurrency);
+        return t.type === 'income' ? sum + amountInGlobalCurrency : sum - amountInGlobalCurrency;
       }, 0);
   };
 
   const filteredAccounts = (() => {
     let baseAccounts = [];
     if (activeTab === 'my_accounts') {
-      baseAccounts = financeAccounts.filter(acc => acc.created_by_user === currentUser?.email);
+      baseAccounts = financeAccounts.filter(acc => acc.created_by === currentUser?.email); // Changed from created_by_user
     } else if (activeTab === 'shared_accounts') {
       const sharedWithMeAccountIds = shares.filter(s => s.shared_with_email === currentUser?.email && s.status === 'accepted').map(s => s.finance_account_id);
       baseAccounts = financeAccounts.filter(acc => sharedWithMeAccountIds.includes(acc.id));
@@ -305,6 +309,7 @@ Please respond to this invitation below.`;
           {showForm && (
             <FinanceAccountForm
               account={editingAccount}
+              accounts={financeAccounts}
               onSubmit={handleSubmit}
               onCancel={() => {
                 setShowForm(false);
@@ -331,6 +336,7 @@ Please respond to this invitation below.`;
                 onView={() => handleView(account)}
                 onShare={() => setSharingAccount(account)}
                 access={getAccountAccess(account)}
+                globalCurrency={globalCurrency}
               />
             ))
           ) : (
@@ -350,6 +356,7 @@ Please respond to this invitation below.`;
               account={viewingAccount}
               transactions={transactions.filter(t => t.finance_account_id === viewingAccount.id)}
               onClose={() => setViewingAccount(null)}
+              globalCurrency={globalCurrency}
             />
           )}
         </AnimatePresence>

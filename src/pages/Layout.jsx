@@ -127,7 +127,8 @@ const mainNavigation = [
     icon: DollarSign,
     translationKey: "finance",
     children: [
-      { name: "Transactions", path: "Transactions", translationKey: "transactions" },
+      { name: "Rental Transactions", path: "Transactions", translationKey: "rentalTransactions" },
+      { name: "Sales Transactions", path: "SalesTransactions", translationKey: "salesTransactions" },
       { name: "Financial Statements", path: "FinancialStatements", translationKey: "financialStatements" },
       { name: "Tax Calculator", path: "TaxCalculator", translationKey: "taxCalculator" },
       { name: "Finance Accounts", path: "FinanceAccounts", translationKey: "financeAccounts" },

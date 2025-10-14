@@ -11,13 +11,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { CalendarIcon, User } from "lucide-react";
 import { format, parseISO } from "date-fns";
 
-const incomeCategories = [
+const rentalIncomeCategories = [
     { value: 'rent_received', label: 'Rent Received' },
     { value: 'management_income', label: 'Management Income' },
     { value: 'other', label: 'Other Income' },
 ];
 
-const expenseCategories = [
+const rentalExpenseCategories = [
     { value: 'maintenance', label: 'Maintenance' },
     { value: 'utilities', label: 'Utilities' },
     { value: 'insurance', label: 'Insurance' },
@@ -31,92 +31,126 @@ const expenseCategories = [
     { value: 'other', label: 'Other Expense' },
 ];
 
-export default function TransactionForm({ 
-  transaction, 
-  properties = [], 
-  tenants = [], 
-  financeAccounts = [], 
-  onSubmit, 
-  onCancel, 
-  defaultType, 
-  isOpen = false 
+const salesIncomeCategories = [
+    { value: 'sale_proceeds', label: 'Sale Proceeds' },
+    { value: 'other', label: 'Other Income' },
+];
+
+const salesExpenseCategories = [
+    { value: 'agent_commission', label: 'Agent Commission' },
+    { value: 'closing_costs', label: 'Closing Costs' },
+    { value: 'staging_costs', label: 'Staging Costs' },
+    { value: 'repairs', label: 'Repairs' },
+    { value: 'legal', label: 'Legal Fees' },
+    { value: 'advertising', label: 'Advertising' },
+    { value: 'other', label: 'Other Expense' },
+];
+
+export default function TransactionForm({
+  transaction,
+  properties = [],
+  tenants = [],
+  financeAccounts = [],
+  onSubmit,
+  onCancel,
+  defaultType,
+  isOpen = false,
+  context = 'rental' // New prop: 'rental' or 'sale'
 }) {
-  const [formData, setFormData] = useState({
-    property_id: '',
-    type: 'expense',
-    category: 'maintenance',
-    finance_account_id: '',
-    description: '',
-    amount: '',
-    date: new Date().toISOString().split('T')[0],
-    currency: 'USD',
-    payment_method: 'bank_transfer',
-    cheque_due_date: '',
-    status: 'completed',
-    vat_rate: 0,
-    reference_number: '',
-    notes: '',
-    tenant_id: ''
-  });
-
-  useEffect(() => {
+  const getInitialState = () => {
     let initialType = 'expense';
-    let initialCategory = 'maintenance';
+    let initialCategory = context === 'rental' ? 'maintenance' : 'agent_commission';
 
-    if (transaction) {
-      setFormData({
-        ...transaction,
-        date: transaction.date ? format(parseISO(transaction.date), 'yyyy-MM-dd') : new Date().toISOString().split('T')[0],
-        cheque_due_date: transaction.cheque_due_date ? format(parseISO(transaction.cheque_due_date), 'yyyy-MM-dd') : '',
-        vat_rate: transaction.vat_rate !== undefined ? transaction.vat_rate : 0,
-        tenant_id: transaction.tenant_id || ''
-      });
-    } else {
+    // Apply defaultType for rental context if provided
+    if (context === 'rental') {
       if (defaultType === 'management_income') {
         initialType = 'income';
         initialCategory = 'management_income';
+      } else if (defaultType === 'rent_received') {
+        initialType = 'income';
+        initialCategory = 'rent_received';
       }
-      
-      setFormData({
-        property_id: '',
-        type: initialType,
-        category: initialCategory,
-        finance_account_id: '',
-        description: '',
-        amount: '',
-        date: new Date().toISOString().split('T')[0],
-        currency: 'USD',
-        payment_method: 'bank_transfer',
-        cheque_due_date: '',
-        status: 'completed',
-        vat_rate: 0,
-        reference_number: '',
-        notes: '',
-        tenant_id: ''
-      });
     }
-  }, [transaction, defaultType, isOpen]);
+
+    return {
+      property_id: '', // Used for both rental.property_id and sale.sale_property_id internally
+      type: initialType,
+      category: initialCategory,
+      finance_account_id: '',
+      description: '',
+      amount: '',
+      date: new Date().toISOString().split('T')[0],
+      currency: 'USD',
+      payment_method: 'bank_transfer',
+      cheque_due_date: '',
+      status: 'completed',
+      vat_rate: 0,
+      reference_number: '',
+      notes: '',
+      tenant_id: ''
+    };
+  };
+
+  const [formData, setFormData] = useState(getInitialState());
+
+  useEffect(() => {
+    if (isOpen) {
+      if (transaction) {
+        const initialFormState = {
+          ...getInitialState(), // Start with a fresh state based on current context
+          ...transaction, // Overlay existing transaction data
+          // Specific overrides/formatting
+          date: transaction.date ? format(parseISO(transaction.date), 'yyyy-MM-dd') : new Date().toISOString().split('T')[0],
+          cheque_due_date: transaction.cheque_due_date ? format(parseISO(transaction.cheque_due_date), 'yyyy-MM-dd') : '',
+          vat_rate: transaction.vat_rate !== undefined ? transaction.vat_rate : 0,
+          tenant_id: transaction.tenant_id || '', // Ensure tenant_id is an empty string if null/undefined
+        };
+
+        // Handle property ID based on context for existing transactions
+        if (context === 'rental' && transaction.property_id) {
+          initialFormState.property_id = transaction.property_id;
+        } else if (context === 'sale' && transaction.sale_property_id) {
+          initialFormState.property_id = transaction.sale_property_id; // Map sale_property_id to property_id in formData
+        } else {
+            // If the transaction's property type doesn't match the context
+            // or if property_id/sale_property_id is missing, clear it.
+            initialFormState.property_id = '';
+        }
+
+        setFormData(initialFormState);
+      } else {
+        setFormData(getInitialState()); // Reset to default state for new transaction
+      }
+    }
+  }, [transaction, isOpen, context, defaultType]);
 
   const handleChange = (field, value) => {
     setFormData(prevData => {
       const newFormData = { ...prevData, [field]: value };
+      
       if (field === 'type') {
         if (value === 'income') {
-          newFormData.category = defaultType === 'management_income' ? 'management_income' : 'rent_received';
-        } else {
-          newFormData.category = 'maintenance';
-          newFormData.tenant_id = '';
+            newFormData.category = context === 'rental' ? 'rent_received' : 'sale_proceeds';
+        } else { // expense
+            newFormData.category = context === 'rental' ? 'maintenance' : 'agent_commission';
+        }
+        // Tenant ID is only relevant for rental income
+        if (context === 'rental') {
+          newFormData.tenant_id = ''; // Clear tenant_id if type changes or context is rental
         }
       }
-      if (field === 'property_id') {
+
+      // If property changes for rental context, clear tenant_id
+      if (field === 'property_id' && context === 'rental') {
         newFormData.tenant_id = '';
       }
+
       // When payment method is changed to cheque, set status to pending.
       // If changed away from cheque, revert to a sensible default.
       if (field === 'payment_method') {
         if (value === 'cheque') {
           newFormData.status = 'cheque_pending';
-        } else if (prevData.payment_method === 'cheque') {
+        } else if (prevData.payment_method === 'cheque') { // Only revert if it was cheque before
           newFormData.status = 'completed';
         }
       }
@@ -126,15 +160,29 @@ export default function TransactionForm({
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    await onSubmit(formData);
+    const submissionData = { ...formData };
+    if (context === 'sale') {
+        submissionData.sale_property_id = submissionData.property_id; // Map property_id to sale_property_id
+        delete submissionData.property_id; // Remove property_id as it's not relevant for sale on backend
+    } else { // rental context
+        // Ensure tenant_id is only sent for income type in rental context
+        if (submissionData.type === 'expense') {
+            delete submissionData.tenant_id;
+        }
+    }
+    await onSubmit(submissionData);
   };
 
-  let categories = [];
-  if (formData.type === 'income') {
-    categories = [...incomeCategories];
-  } else {
-    categories = [...expenseCategories];
+  let currentIncomeCategories, currentExpenseCategories;
+  if (context === 'sale') {
+    currentIncomeCategories = salesIncomeCategories;
+    currentExpenseCategories = salesExpenseCategories;
+  } else { // context === 'rental'
+    currentIncomeCategories = rentalIncomeCategories;
+    currentExpenseCategories = rentalExpenseCategories;
   }
+
+  const categories = formData.type === 'income' ? currentIncomeCategories : currentExpenseCategories;
 
   // Safe array filtering with default empty arrays
   const safeProperties = Array.isArray(properties) ? properties : [];
@@ -159,7 +207,7 @@ export default function TransactionForm({
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold text-slate-800">
-            {transaction ? "Edit Transaction" : "Add New Transaction"}
+            {transaction ? "Edit" : "Add New"} {context === 'sale' ? "Sales" : "Rental"} Transaction
           </DialogTitle>
         </DialogHeader>
         
@@ -168,7 +216,7 @@ export default function TransactionForm({
             <div className="space-y-2">
               <Label className="text-sm font-medium text-slate-700" htmlFor="property_id">Property *</Label>
               <Select
-                value={formData.property_id}
+                value={formData.property_id} // formData.property_id is now the single source of truth for selected property ID
                 onValueChange={(value) => handleChange('property_id', value)}
                 required
               >
@@ -212,7 +260,6 @@ export default function TransactionForm({
                   <Select
                       value={formData.type}
                       onValueChange={(value) => handleChange('type', value)}
-                      disabled={defaultType === 'management_income' && transaction}
                   >
                       <SelectTrigger>
                           <SelectValue />
@@ -229,7 +276,6 @@ export default function TransactionForm({
                   <Select
                       value={formData.category}
                       onValueChange={(value) => handleChange('category', value)}
-                      disabled={defaultType === 'management_income' && transaction}
                   >
                       <SelectTrigger>
                           <SelectValue />
@@ -360,7 +406,7 @@ export default function TransactionForm({
               )}
           </div>
 
-          {formData.type === 'income' && (
+          {context === 'rental' && formData.type === 'income' && (
             <div className="space-y-2">
               <Label className="text-sm font-medium text-slate-700 flex items-center gap-2" htmlFor="tenant_id">
                 <User className="w-4 h-4" />

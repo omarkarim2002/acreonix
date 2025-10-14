@@ -73,6 +73,8 @@ export const SalePropertyOwner = base44.entities.SalePropertyOwner;
 
 export const DataBackupRecord = base44.entities.DataBackupRecord;
 
+export const SaleOffer = base44.entities.SaleOffer;
+
 
 
 // auth sdk:

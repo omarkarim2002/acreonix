@@ -6,9 +6,9 @@ import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { BookOpen, ArrowUpCircle, ArrowDownCircle, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
-import { formatCurrency } from "@/components/utils/currency";
+import { formatCurrency, convertCurrency } from "@/components/utils/currency";
 
-export default function AccountDetailsModal({ account, onClose }) {
+export default function AccountDetailsModal({ account, onClose, globalCurrency }) {
   const [transactions, setTransactions] = useState([]);
   const [properties, setProperties] = useState({});
   const [isLoading, setIsLoading] = useState(true);
@@ -47,10 +47,11 @@ export default function AccountDetailsModal({ account, onClose }) {
 
   const calculateBalance = () => {
     return transactions.reduce((balance, t) => {
+      const amountInGlobal = convertCurrency(t.amount, t.currency, globalCurrency);
       if (t.type === 'income') {
-        return balance + t.amount;
+        return balance + amountInGlobal;
       } else if (t.type === 'expense') {
-        return balance - t.amount;
+        return balance - amountInGlobal;
       }
       return balance;
     }, 0);
@@ -76,7 +77,7 @@ export default function AccountDetailsModal({ account, onClose }) {
             <div className="p-4 bg-slate-50 rounded-lg flex justify-between items-center">
                 <span className="font-medium text-slate-700">Current Balance:</span>
                 <span className={`text-xl font-bold ${totalBalance >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                    {formatCurrency(totalBalance, 'USD')} {/* Assuming default currency for now */}
+                    {formatCurrency(totalBalance, globalCurrency)}
                 </span>
             </div>
             
@@ -113,7 +114,7 @@ export default function AccountDetailsModal({ account, onClose }) {
                                 </TableCell>
                                 <TableCell>{properties[t.property_id] || 'N/A'}</TableCell>
                                 <TableCell className={`text-right font-medium ${t.type === 'income' ? 'text-green-600' : 'text-red-600'}`}>
-                                    {t.type === 'expense' && '-'}{formatCurrency(t.amount, t.currency)}
+                                    {t.type === 'expense' && '-'}{formatCurrency(convertCurrency(t.amount, t.currency, globalCurrency), globalCurrency)}
                                 </TableCell>
                             </TableRow>
                         ))}

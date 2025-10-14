@@ -37,6 +37,7 @@ export default function TransactionList({
   transactions,
   properties,
   tenants,
+  owners, // Added for sales transactions
   financeAccounts,
   isLoading,
   onEdit,
@@ -53,7 +54,8 @@ export default function TransactionList({
   onSelectTransaction
 }) {
 
-  const getPropertyName = (propertyId) => {
+  const getPropertyName = (transaction) => {
+    const propertyId = transaction.sale_property_id || transaction.property_id;
     const property = properties.find(p => p.id === propertyId);
     return property?.name || 'N/A';
   };
@@ -196,7 +198,7 @@ export default function TransactionList({
                               <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
                                 <div>
                                   <p className="text-slate-500">Property</p>
-                                  <p className="font-medium text-slate-800">{getPropertyName(transaction.property_id)}</p>
+                                  <p className="font-medium text-slate-800">{getPropertyName(transaction)}</p>
                                 </div>
                                 <div>
                                   <p className="text-slate-500">Amount</p>

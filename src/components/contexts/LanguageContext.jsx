@@ -34,6 +34,8 @@ const translations = {
     leaseTemplates: 'Lease Templates',
     tenantComplaints: 'Tenant Complaints',
     finance: 'Finance',
+    rentalTransactions: 'Rental Transactions', // Added
+    salesTransactions: 'Sales Transactions',
     transactions: 'Transactions',
     financialStatements: 'Financial Statements',
     taxCalculator: 'Tax Calculator',
@@ -146,6 +148,7 @@ const translations = {
     bouncedCheques: 'Bounced Cheques',
     bouncedChequesDescription: 'A list of all transactions where the cheque payment has bounced.',
     backToTransactions: 'Back to Transactions',
+    allBouncedCheques: 'All Bounced Cheques',
 
     // Errors and success
     error: 'Error',
@@ -174,6 +177,8 @@ const translations = {
     leaseTemplates: 'قوالب عقود الإيجار',
     tenantComplaints: 'شكاوى المستأجرين',
     finance: 'المالية',
+    rentalTransactions: 'معاملات الإيجار', // Added
+    salesTransactions: 'معاملات البيع',
     transactions: 'المعاملات',
     financialStatements: 'البيانات المالية',
     taxCalculator: 'حاسبة الضرائب',
@@ -286,6 +291,7 @@ const translations = {
     bouncedCheques: 'الشيكات المرتجعة',
     bouncedChequesDescription: 'قائمة بجميع المعاملات التي تم فيها إرجاع دفع الشيك.',
     backToTransactions: 'العودة إلى المعاملات',
+    allBouncedCheques: 'جميع الشيكات المرتجعة',
     
     // Errors and success
     error: 'خطأ',
@@ -314,6 +320,8 @@ const translations = {
     leaseTemplates: 'Modèles de bail',
     tenantComplaints: 'Plaintes des locataires',
     finance: 'Finance',
+    rentalTransactions: 'Transactions de location', // Added
+    salesTransactions: 'Transactions de vente',
     transactions: 'Transactions',
     financialStatements: 'États financiers',
     taxCalculator: 'Calculateur d\'impôts',
@@ -426,6 +434,7 @@ const translations = {
     bouncedCheques: 'Chèques sans provision',
     bouncedChequesDescription: 'Une liste de toutes les transactions où le paiement par chèque a été refusé.',
     backToTransactions: 'Retour aux transactions',
+    allBouncedCheques: 'Tous les chèques sans provision',
     
     // Errors and success
     error: 'Erreur',
@@ -454,6 +463,8 @@ const translations = {
     leaseTemplates: 'Plantillas de contrato',
     tenantComplaints: 'Quejas de inquilinos',
     finance: 'Finanzas',
+    rentalTransactions: 'Transacciones de alquiler', // Added
+    salesTransactions: 'Transacciones de venta',
     transactions: 'Transacciones',
     financialStatements: 'Estados financieros',
     taxCalculator: 'Calculadora de impuestos',
@@ -566,6 +577,7 @@ const translations = {
     bouncedCheques: 'Cheques sin fondos',
     bouncedChequesDescription: 'Una lista de todas las transacciones en las que el pago con cheque ha sido devuelto.',
     backToTransactions: 'Volver a Transacciones',
+    allBouncedCheques: 'Todos los cheques sin fondos',
     
     // Errors and success
     error: 'Error',

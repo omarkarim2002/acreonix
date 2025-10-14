@@ -1,8 +1,11 @@
+
 import React from 'react';
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { DollarSign, Edit, Trash2, Eye, Share2, Star } from "lucide-react";
+import { Edit, Trash2, Eye, Share2, Star } from "lucide-react";
+import { CurrencyIcon } from '@/components/ui/CurrencyIcon';
+import { formatCurrency } from "@/components/utils/currency";
 
 export default function FinanceAccountCard({
   account,
@@ -11,7 +14,8 @@ export default function FinanceAccountCard({
   onDelete,
   onView,
   onShare,
-  access
+  access,
+  globalCurrency,
 }) {
   const accountTypeColors = {
     asset: "bg-green-100 text-green-800 border-green-200",
@@ -27,7 +31,7 @@ export default function FinanceAccountCard({
   };
 
   return (
-    <Card className="bg-white/80 backdrop-blur-sm border-slate-200 shadow-lg hover:shadow-xl transition-shadow duration-300 flex flex-col justify-between">
+    <Card className="bg-white/80 backdrop-blur-sm border-slate-200 shadow-lg hover:shadow-xl transition-shadow duration-300 flex flex-col justify-between overflow-hidden">
       <CardContent className="p-6">
         <div className="flex justify-between items-start mb-4">
           <div>
@@ -52,25 +56,25 @@ export default function FinanceAccountCard({
         </p>
 
         <div className="flex items-center gap-2">
-          <DollarSign className="w-5 h-5 text-green-600" />
-          <span className="text-2xl font-bold text-slate-800">${balance.toLocaleString()}</span>
+          <CurrencyIcon currency={globalCurrency} className="w-5 h-5 text-green-600" />
+          <span className="text-2xl font-bold text-slate-800">{formatCurrency(balance, globalCurrency)}</span>
           <span className="text-sm text-slate-500 mt-1.5">Current Balance</span>
         </div>
       </CardContent>
 
-      <div className="bg-slate-50 border-t border-slate-200 p-3 flex justify-end items-center gap-2">
-        <Button variant="ghost" size="sm" onClick={onView} className="text-slate-600 hover:text-slate-800">
+      <CardFooter className="bg-slate-50/70 p-2 border-t border-slate-200 flex justify-end items-center gap-1">
+        <Button variant="ghost" size="sm" onClick={onView} className="text-slate-600 hover:text-blue-600 hover:bg-blue-50">
           <Eye className="w-4 h-4 mr-1" />
           View
         </Button>
         {access.canEdit && (
-          <Button variant="ghost" size="sm" onClick={onEdit} className="text-slate-600 hover:text-slate-800">
+          <Button variant="ghost" size="sm" onClick={onEdit} className="text-slate-600 hover:text-blue-600 hover:bg-blue-50">
             <Edit className="w-4 h-4 mr-1" />
             Edit
           </Button>
         )}
         {access.type === 'owner' && (
-           <Button variant="ghost" size="sm" onClick={onShare} className="text-slate-600 hover:text-slate-800">
+           <Button variant="ghost" size="sm" onClick={onShare} className="text-slate-600 hover:text-blue-600 hover:bg-blue-50">
              <Share2 className="w-4 h-4 mr-1" />
              Share
            </Button>
@@ -81,7 +85,7 @@ export default function FinanceAccountCard({
             Delete
           </Button>
         )}
-      </div>
+      </CardFooter>
     </Card>
   );
 }
