@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -5,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Building2, MapPin, Settings, Trash2, Users, Eye } from 'lucide-react';
 
 export default function BuildingCard({ building, properties, onEdit, onDelete, onAssignProperties, onView }) {
-    const propertyCount = properties.length;
+    const propertyCount = properties?.length || 0;
     
     return (
         <Card className="group hover:shadow-xl transition-all duration-300 bg-white/80 backdrop-blur-sm border-slate-200 shadow-lg overflow-hidden">
@@ -49,7 +50,7 @@ export default function BuildingCard({ building, properties, onEdit, onDelete, o
                     </div>
                 </div>
 
-                {properties.length > 0 && (
+                {properties && properties.length > 0 && (
                     <div className="mb-4">
                         <p className="text-xs text-slate-500 mb-2">Recent Properties:</p>
                         <div className="space-y-1">

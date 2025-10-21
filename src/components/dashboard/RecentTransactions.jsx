@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -19,6 +20,7 @@ const categoryColors = {
 
 export default function RecentTransactions({ transactions, properties, isLoading }) {
   const getPropertyName = (propertyId) => {
+    if (!properties) return 'Unknown Property';
     const property = properties.find(p => p.id === propertyId);
     return property?.name || 'Unknown Property';
   };

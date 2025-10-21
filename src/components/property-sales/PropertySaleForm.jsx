@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -13,6 +12,7 @@ import { countries } from '../utils/countries';
 import { MultiSelect } from '@/components/ui/MultiSelect';
 import { SalesManager } from '@/api/entities';
 import { SalePropertyOwner } from '@/api/entities';
+import { SalesBuilding } from '@/api/entities';
 
 const SQ_FEET_IN_METER = 10.7639;
 
@@ -78,7 +78,8 @@ export default function PropertySaleForm({ property, onSubmit, onCancel, assignm
     floorplans: [], // Added floorplans array
     coordinates: null,
     virtual_tour_url: '',
-    sale_property_owner_id: null
+    sale_property_owner_id: null,
+    sales_building_id: null, // New field for sales building
   });
 
   const [newFeature, setNewFeature] = useState('');
@@ -88,19 +89,22 @@ export default function PropertySaleForm({ property, onSubmit, onCancel, assignm
   const [areaUnit, setAreaUnit] = useState('sq_ft');
   const [salesManagers, setSalesManagers] = useState([]);
   const [salePropertyOwners, setSalePropertyOwners] = useState([]);
+  const [salesBuildings, setSalesBuildings] = useState([]);
   const [selectedManagerIds, setSelectedManagerIds] = useState([]);
   const [isSaving, setIsSaving] = useState(false); // Renamed from isGeocodingAddress to better reflect its use for saving state
 
   useEffect(() => {
-    async function loadManagersAndOwners() {
-        const [managers, ownersData] = await Promise.all([
+    async function loadRelatedData() {
+        const [managers, ownersData, buildingsData] = await Promise.all([
           SalesManager.list(),
-          SalePropertyOwner.list()
+          SalePropertyOwner.list(),
+          SalesBuilding.list(),
         ]);
         setSalesManagers(managers.map(m => ({ value: m.id, label: m.name })));
         setSalePropertyOwners(ownersData.map(o => ({ value: o.id, label: o.name })));
+        setSalesBuildings(buildingsData || []);
     }
-    loadManagersAndOwners();
+    loadRelatedData();
 
     if (property) {
         if (property.square_footage) {
@@ -189,6 +193,7 @@ export default function PropertySaleForm({ property, onSubmit, onCancel, assignm
       lot_size: parseFloat(formData.lot_size) || null,
       parking_spaces: parseInt(formData.parking_spaces) || null,
       sale_property_owner_id: formData.sale_property_owner_id || null, // Ensure null if not selected
+      sales_building_id: formData.sales_building_id || null, // Ensure null if not selected
     };
     
     // Geocode address if coordinates are missing or if any essential address fields changed
@@ -341,6 +346,24 @@ export default function PropertySaleForm({ property, onSubmit, onCancel, assignm
                 </div>
                 
                 <div className="space-y-2">
+                  <Label htmlFor="sales_building_id">Building (Optional)</Label>
+                  <Select value={formData.sales_building_id || ''} onValueChange={(value) => handleChange('sales_building_id', value)}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Assign to a building" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={null}>None</SelectItem>
+                      {salesBuildings.map(b => (
+                        <SelectItem key={b.id} value={b.id}>
+                          {b.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div className="grid md:grid-cols-2 gap-6">
+                <div className="space-y-2">
                   <Label htmlFor="property_type">Property Type</Label>
                   <Select value={formData.property_type} onValueChange={(value) => handleChange('property_type', value)}>
                     <SelectTrigger>
@@ -360,7 +383,6 @@ export default function PropertySaleForm({ property, onSubmit, onCancel, assignm
                     </SelectContent>
                   </Select>
                 </div>
-              </div>
                <div className="space-y-2">
                   <Label htmlFor="sale_property_owner_id">Property Owner</Label>
                   <Select value={formData.sale_property_owner_id || ''} onValueChange={(value) => handleChange('sale_property_owner_id', value)}>
@@ -368,7 +390,7 @@ export default function PropertySaleForm({ property, onSubmit, onCancel, assignm
                       <SelectValue placeholder="Select an owner..." />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value={null}>None</SelectItem> {/* Changed null to empty string for Select component */}
+                      <SelectItem value={null}>None</SelectItem>
                       {salePropertyOwners.map(owner => (
                         <SelectItem key={owner.value} value={owner.value}>
                           {owner.label}
@@ -377,6 +399,7 @@ export default function PropertySaleForm({ property, onSubmit, onCancel, assignm
                     </SelectContent>
                   </Select>
                 </div>
+            </div>
             </div>
 
             {/* Address Information with Dynamic Fields */}
@@ -545,7 +568,7 @@ export default function PropertySaleForm({ property, onSubmit, onCancel, assignm
             {/* Property Details */}
             <div className="space-y-4">
               <h3 className="text-lg font-semibold text-slate-700">Property Details</h3>
-              <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="grid md::grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="bedrooms">Bedrooms</Label>
                   <Input

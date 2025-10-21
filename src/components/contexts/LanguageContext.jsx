@@ -21,11 +21,13 @@ const translations = {
     salePropertyOwners: 'Sales Owners',
     salesManagers: 'Sales Managers',
     manageProperties: 'Manage Properties',
+    ownersTitle: 'Owners', // Added
     rentalOwners: 'Rental Owners',
     properties: 'Properties',
     buildings: 'Buildings',
     rentals: 'Rentals',
-    propertyManagers: 'Property Managers',
+    managers: 'Managers', // Added
+    propertyManagers: 'Rental Managers',
     managerDashboard: 'Manager Dashboard',
     tenantManagement: 'Tenant Management',
     tenants: 'Tenants',
@@ -164,12 +166,14 @@ const translations = {
     salePropertyOwners: 'ملاك المبيعات',
     salesManagers: 'مديري المبيعات',
     manageProperties: 'إدارة العقارات',
+    ownersTitle: 'الملاك', // Added
     rentalOwners: 'ملاك الإيجار',
     properties: 'العقارات',
     buildings: 'المباني',
     rentals: 'الإيجارات',
-    propertyManagers: 'مديري العقارات',
-    managerDashboard: 'لوحة المدير',
+    managers: 'المدراء', // Added
+    propertyManagers: 'مدراء الإيجار',
+    managerDashboard: 'لوحة تحكم المدير',
     tenantManagement: 'إدارة المستأجرين',
     tenants: 'المستأجرين',
     tenantAccounts: 'حسابات المستأجرين', // New translation
@@ -307,12 +311,14 @@ const translations = {
     salePropertyOwners: 'Propriétaires (Ventes)',
     salesManagers: 'Gestionnaires des ventes',
     manageProperties: 'Gérer les propriétés',
+    ownersTitle: 'Propriétaires', // Added
     rentalOwners: 'Propriétaires (Locations)',
     properties: 'Propriétés',
     buildings: 'Bâtiments',
     rentals: 'Locations',
-    propertyManagers: 'Gestionnaires de propriété',
-    managerDashboard: 'Tableau de bord manager',
+    managers: 'Gestionnaires', // Added
+    propertyManagers: 'Gestionnaires de location',
+    managerDashboard: 'Tableau de bord du gestionnaire',
     tenantManagement: 'Gestion des locataires',
     tenants: 'Locataires',
     tenantAccounts: 'Comptes locataires', // New translation
@@ -450,11 +456,13 @@ const translations = {
     salePropertyOwners: 'Propietarios de Ventas',
     salesManagers: 'Gerentes de ventas',
     manageProperties: 'Gestionar propiedades',
+    ownersTitle: 'Propietarios', // Added
     rentalOwners: 'Propietarios de Alquiler',
     properties: 'Propiedades',
     buildings: 'Edificios',
     rentals: 'Alquileres',
-    propertyManagers: 'Administradores de propiedades',
+    managers: 'Gerentes', // Added
+    propertyManagers: 'Gerentes de Alquiler',
     managerDashboard: 'Panel del administrador',
     tenantManagement: 'Gestión de inquilinos',
     tenants: 'Inquilinos',

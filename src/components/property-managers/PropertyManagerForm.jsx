@@ -12,7 +12,7 @@ import { User as UserEntity } from "@/api/entities";
 import { ImportantDate } from "@/api/entities";
 import { UploadFile } from "@/api/integrations";
 
-export default function PropertyManagerForm({ manager, companies = [], onSubmit, onClose }) {
+export default function PropertyManagerForm({ manager, companies = [], onSubmit, onCancel }) { // Changed onClose to onCancel
   const [formData, setFormData] = useState(manager || {
     name: '',
     email: '',
@@ -74,11 +74,7 @@ export default function PropertyManagerForm({ manager, companies = [], onSubmit,
     onSubmit(finalData);
   };
 
-  const handleCancel = () => {
-    if (onClose) {
-      onClose();
-    }
-  };
+  // Removed handleCancel function as onCancel prop can be called directly
 
   const handleChange = (field, value) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -205,7 +201,7 @@ export default function PropertyManagerForm({ manager, companies = [], onSubmit,
               <User className="w-5 h-5 text-slate-600" />
               {manager ? 'Edit Property Manager' : 'New Property Manager'}
             </CardTitle>
-            <Button variant="ghost" size="icon" onClick={handleCancel} type="button">
+            <Button variant="ghost" size="icon" onClick={onCancel} type="button"> {/* Changed onClick to onCancel */}
               <X className="w-4 h-4" />
             </Button>
           </div>
@@ -419,7 +415,7 @@ export default function PropertyManagerForm({ manager, companies = [], onSubmit,
           </CardContent>
 
           <CardFooter className="flex justify-end gap-3 pt-6">
-            <Button type="button" variant="outline" onClick={handleCancel}>
+            <Button type="button" variant="outline" onClick={onCancel}> {/* Changed onClick to onCancel */}
               Cancel
             </Button>
             <Button type="submit" className="bg-gradient-to-r from-slate-800 to-slate-700 hover:from-slate-700 hover:to-slate-600">

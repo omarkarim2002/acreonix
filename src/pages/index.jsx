@@ -8,8 +8,6 @@ import Transactions from "./Transactions";
 
 import Reports from "./Reports";
 
-import PropertyOwners from "./PropertyOwners";
-
 import PropertyManager from "./PropertyManager";
 
 import TaxCalculator from "./TaxCalculator";
@@ -54,10 +52,6 @@ import TenantComplaints from "./TenantComplaints";
 
 import DataUpload from "./DataUpload";
 
-import PropertySales from "./PropertySales";
-
-import SalesManagers from "./SalesManagers";
-
 import FinanceAccounts from "./FinanceAccounts";
 
 import PrivacyPolicy from "./PrivacyPolicy";
@@ -84,8 +78,6 @@ import SalePropertyDetail from "./SalePropertyDetail";
 
 import PublicPropertyView from "./PublicPropertyView";
 
-import SalePropertyOwners from "./SalePropertyOwners";
-
 import DataDownload from "./DataDownload";
 
 import DataBackup from "./DataBackup";
@@ -93,6 +85,8 @@ import DataBackup from "./DataBackup";
 import BouncedCheques from "./BouncedCheques";
 
 import SalesTransactions from "./SalesTransactions";
+
+import Owners from "./Owners";
 
 import { BrowserRouter as Router, Route, Routes, useLocation } from 'react-router-dom';
 
@@ -105,8 +99,6 @@ const PAGES = {
     Transactions: Transactions,
     
     Reports: Reports,
-    
-    PropertyOwners: PropertyOwners,
     
     PropertyManager: PropertyManager,
     
@@ -152,10 +144,6 @@ const PAGES = {
     
     DataUpload: DataUpload,
     
-    PropertySales: PropertySales,
-    
-    SalesManagers: SalesManagers,
-    
     FinanceAccounts: FinanceAccounts,
     
     PrivacyPolicy: PrivacyPolicy,
@@ -182,8 +170,6 @@ const PAGES = {
     
     PublicPropertyView: PublicPropertyView,
     
-    SalePropertyOwners: SalePropertyOwners,
-    
     DataDownload: DataDownload,
     
     DataBackup: DataBackup,
@@ -191,6 +177,8 @@ const PAGES = {
     BouncedCheques: BouncedCheques,
     
     SalesTransactions: SalesTransactions,
+    
+    Owners: Owners,
     
 }
 
@@ -226,8 +214,6 @@ function PagesContent() {
                 <Route path="/Transactions" element={<Transactions />} />
                 
                 <Route path="/Reports" element={<Reports />} />
-                
-                <Route path="/PropertyOwners" element={<PropertyOwners />} />
                 
                 <Route path="/PropertyManager" element={<PropertyManager />} />
                 
@@ -273,10 +259,6 @@ function PagesContent() {
                 
                 <Route path="/DataUpload" element={<DataUpload />} />
                 
-                <Route path="/PropertySales" element={<PropertySales />} />
-                
-                <Route path="/SalesManagers" element={<SalesManagers />} />
-                
                 <Route path="/FinanceAccounts" element={<FinanceAccounts />} />
                 
                 <Route path="/PrivacyPolicy" element={<PrivacyPolicy />} />
@@ -303,8 +285,6 @@ function PagesContent() {
                 
                 <Route path="/PublicPropertyView" element={<PublicPropertyView />} />
                 
-                <Route path="/SalePropertyOwners" element={<SalePropertyOwners />} />
-                
                 <Route path="/DataDownload" element={<DataDownload />} />
                 
                 <Route path="/DataBackup" element={<DataBackup />} />
@@ -312,6 +292,8 @@ function PagesContent() {
                 <Route path="/BouncedCheques" element={<BouncedCheques />} />
                 
                 <Route path="/SalesTransactions" element={<SalesTransactions />} />
+                
+                <Route path="/Owners" element={<Owners />} />
                 
             </Routes>
         </Layout>

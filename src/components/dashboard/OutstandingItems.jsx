@@ -1,3 +1,4 @@
+
 import React, { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -7,7 +8,7 @@ import { format, addDays, startOfYear, endOfYear } from "date-fns";
 import { formatCurrency, convertCurrency } from '@/components/utils/currency';
 import { useCurrency } from "@/components/contexts/CurrencyContext";
 
-export default function OutstandingItems({ properties, tenants, maintenanceRequests, transactions, isLoading, currency }) {
+export default function GlobalOverview({ properties, tenants, maintenanceRequests, transactions, isLoading, currency }) {
   const { globalCurrency } = useCurrency();
   const effectiveCurrency = currency || globalCurrency;
 
@@ -60,7 +61,7 @@ export default function OutstandingItems({ properties, tenants, maintenanceReque
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <AlertTriangle className="w-5 h-5" />
-            Outstanding Items
+            Global Overview
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -81,7 +82,7 @@ export default function OutstandingItems({ properties, tenants, maintenanceReque
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-slate-800">
           <AlertTriangle className="w-5 h-5 text-slate-600" />
-          Outstanding Overview
+          Global Overview
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-6">

@@ -14,9 +14,9 @@ export default function PropertyManagerViewModal({
     onClose, 
     manager, 
     managementCompany,
-    managedProperties,
-    transactions,
-    managementFees 
+    managedProperties = [],
+    transactions = [],
+    managementFees = [] 
 }) {
     const [earnings, setEarnings] = useState({
         totalEarnings: 0,
@@ -49,7 +49,23 @@ export default function PropertyManagerViewModal({
             }
         });
 
-        const monthsActive = Math.max(1, 12); // Assume 12 months for average calculation
+        // Determine the number of months the manager has been active
+        // This is a simplified assumption. A more accurate calculation might involve manager's start date
+        // or the date of the first relevant transaction. For now, we'll use a fixed number or derived from transaction dates.
+        let firstTransactionDate = null;
+        if (managementTransactions.length > 0) {
+            const sortedTransactions = [...managementTransactions].sort((a, b) => new Date(a.date) - new Date(b.date));
+            firstTransactionDate = new Date(sortedTransactions[0].date);
+        }
+
+        let monthsActive = 1; // Default to 1 to avoid division by zero if no transactions
+        if (firstTransactionDate) {
+            const diffYears = now.getFullYear() - firstTransactionDate.getFullYear();
+            const diffMonths = now.getMonth() - firstTransactionDate.getMonth();
+            monthsActive = (diffYears * 12) + diffMonths + 1; // +1 to include the current month
+            if (monthsActive <= 0) monthsActive = 1; // Ensure at least 1 month
+        }
+        
         const monthlyAverage = totalEarnings / monthsActive;
 
         setEarnings({
@@ -60,10 +76,10 @@ export default function PropertyManagerViewModal({
     }, [transactions, managedProperties]);
 
     useEffect(() => {
-        if (transactions && managementFees && manager) {
+        if (transactions && managementFees && manager) { // Re-evaluate if any of these props change
             calculateEarnings();
         }
-    }, [transactions, managementFees, manager, calculateEarnings]);
+    }, [transactions, managementFees, manager, calculateEarnings]); // Added `calculateEarnings` to dependencies
 
     if (!manager) return null;
 

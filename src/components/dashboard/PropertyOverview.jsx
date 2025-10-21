@@ -14,7 +14,8 @@ const statusColors = {
 
 export default function PropertyOverview({ properties, propertyOwners, isLoading, onPropertyClick }) {
   const getOwnerName = (ownerId) => {
-    const owner = propertyOwners.find(o => o.id === ownerId);
+    if (!propertyOwners || !Array.isArray(propertyOwners)) return 'Unknown Owner';
+    const owner = propertyOwners.find(o => o && o.id === ownerId);
     return owner?.name || 'Unknown Owner';
   };
 

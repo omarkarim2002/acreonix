@@ -83,34 +83,18 @@ import TenantPortal from "../pages/TenantPortal";
 const mainNavigation = [
   { name: "Dashboard", path: "Dashboard", icon: LayoutDashboard, translationKey: "dashboard" },
   {
-    name: "Sales",
-    icon: Building,
-    translationKey: "sales",
-    children: [
-      { name: "Property Sales", path: "PropertySales", translationKey: "propertySales" },
-      { name: "Sales Owners", path: "SalePropertyOwners", translationKey: "salePropertyOwners" },
-      { name: "Sales Managers", path: "SalesManagers", translationKey: "salesManagers" },
-    ]
-  },
-  {
     name: "Manage Properties",
     icon: Building2,
     translationKey: "manageProperties",
     children: [
-      { name: "Rental Owners", path: "PropertyOwners", translationKey: "rentalOwners" }, // Renamed from "Property Owners" to "Rental Owners" and updated translationKey
+      { name: "Owners", path: "Owners", icon: Users, translationKey: "ownersTitle" }, // Consolidated into a single Owners page
+      { name: "Managers", path: "PropertyManagers", translationKey: "managers" }, // MOVED HERE FROM RENTALS
       { name: "Properties", path: "Properties", translationKey: "properties" },
       { name: "Buildings", path: "Buildings", translationKey: "buildings" },
+      { name: "Manager Dashboard", path: "PropertyManager", translationKey: "managerDashboard" }, // Moved here
     ]
   },
-  {
-    name: "Rentals",
-    icon: Building,
-    translationKey: "rentals",
-    children: [
-      { name: "Property Managers", path: "PropertyManagers", translationKey: "propertyManagers" },
-      { name: "Manager Dashboard", path: "PropertyManager", translationKey: "managerDashboard" },
-    ]
-  },
+  // Removed "Rentals" navigation tab as per request
   {
     name: "Tenant Management",
     icon: UserCheck,
@@ -190,6 +174,8 @@ const allNavigableItems = [
     if (item.path === 'LeaseTemplates') {
         itemWithIcon.icon = FileSignature;
     }
+    // Ensure that if an icon is explicitly defined in the item, it's used.
+    // Otherwise, fallback to parentIcon if available, or a default icon.
     if (!itemWithIcon.icon && item.parentIcon) {
         itemWithIcon.icon = item.parentIcon;
     } else if (!itemWithIcon.icon) {
@@ -264,7 +250,7 @@ function NavGroup({ title, icon: Icon, items, currentPath, onToggleFavorite, fav
       >
         <div className="flex items-center gap-3">
           <Icon className="w-5 h-5" />
-          <span className="font-medium text-left">{title}</span> {/* title is already translated when passed */}
+          <span className="font-medium text-left">{t(title)}</span> {/* title is already translated when passed */}
         </div>
         {isExpanded ? (
           <ChevronUp className="w-4 h-4" />

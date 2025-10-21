@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -9,7 +10,7 @@ import { motion } from "framer-motion";
 import { User } from "@/api/entities";
 import { UploadFile } from "@/api/integrations";
 
-export default function ManagementCompanyForm({ company, onSubmit, onClose }) {
+export default function ManagementCompanyForm({ company, onSubmit, onCancel }) {
   const [formData, setFormData] = useState(company || {
     company_name: '',
     contact_email: '',
@@ -114,7 +115,7 @@ export default function ManagementCompanyForm({ company, onSubmit, onClose }) {
               <Building2 className="w-5 h-5 text-slate-600" />
               {company ? 'Edit Management Company' : 'New Management Company'}
             </CardTitle>
-            <Button variant="ghost" size="icon" onClick={onClose} type="button">
+            <Button variant="ghost" size="icon" onClick={onCancel} type="button">
               <X className="w-4 h-4" />
             </Button>
           </div>
@@ -251,7 +252,7 @@ export default function ManagementCompanyForm({ company, onSubmit, onClose }) {
           </CardContent>
 
           <CardFooter className="flex justify-end gap-3 pt-6">
-            <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
+            <Button type="button" variant="outline" onClick={onCancel}>Cancel</Button>
             <Button type="submit" className="bg-gradient-to-r from-slate-800 to-slate-700 hover:from-slate-700 hover:to-slate-600">
               {company ? 'Update Company' : 'Create Company'}
             </Button>

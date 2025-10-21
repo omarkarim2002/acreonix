@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+
+import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -7,9 +8,22 @@ import { Badge } from '@/components/ui/badge';
 import { Building2, Check, X } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
-export default function PropertyAssignmentModal({ building, properties, onSubmit, onClose }) {
+export default function PropertyAssignmentModal({ building, properties = [], onSubmit, onClose }) {
     const [selectedProperties, setSelectedProperties] = useState([]);
     const [activeTab, setActiveTab] = useState('assign');
+
+    useEffect(() => {
+        // Reset selections when building changes or properties list changes
+        // This is important to clear selections if the modal is opened for a different building
+        // or if the underlying properties data changes significantly.
+        setSelectedProperties([]);
+        setActiveTab('assign'); // Optionally reset tab to 'assign'
+    }, [building, properties]); // Added properties to dependency array for robustness
+
+    // Prevent rendering if building is null or undefined, which could cause crashes
+    if (!building) {
+        return null;
+    }
 
     // Properties currently assigned to this building
     const assignedProperties = properties.filter(p => p.building_id === building.id);
@@ -36,6 +50,7 @@ export default function PropertyAssignmentModal({ building, properties, onSubmit
             property_ids: selectedProperties,
             action: action
         });
+        setSelectedProperties([]); // Clear selection after submission
     };
 
     const PropertyList = ({ properties: propList, showBuildingInfo = false }) => (

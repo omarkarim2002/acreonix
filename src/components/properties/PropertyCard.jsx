@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -51,6 +52,7 @@ export default function PropertyCard({
   onDelete, 
   onShare, 
   onRequestOwnership,
+  onCreateSaleListing,
 }) {
   const [imageError, setImageError] = useState(false);
 
@@ -79,6 +81,7 @@ export default function PropertyCard({
     service_charge_frequency: property.service_charge_frequency,
     ground_rent_frequency: property.ground_rent_frequency,
     manager_id: property.manager_id || '',
+    sale_property_id: property.sale_property_id || null, // Added to safeProperty
   };
 
   const safeOwners = Array.isArray(owners) ? owners : [];
@@ -154,6 +157,12 @@ export default function PropertyCard({
                   <DropdownMenuItem onClick={() => onEdit?.(safeProperty)}>
                     <Edit className="w-4 h-4 mr-2" />
                     Edit Property
+                  </DropdownMenuItem>
+                )}
+                {!safeProperty.sale_property_id && (
+                  <DropdownMenuItem onClick={() => onCreateSaleListing?.(safeProperty)}>
+                    <ArrowRightLeft className="w-4 h-4 mr-2" />
+                    List for Sale
                   </DropdownMenuItem>
                 )}
                 {canShare && (

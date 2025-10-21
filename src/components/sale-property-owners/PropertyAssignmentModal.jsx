@@ -4,11 +4,11 @@ import { Button } from "@/components/ui/button";
 import { MultiSelect } from "@/components/ui/MultiSelect";
 import { useToast } from "@/components/ui/use-toast";
 
-export default function PropertyAssignmentModal({ owner, properties, assignedPropertyIds, onClose, onSubmit }) {
+export default function PropertyAssignmentModal({ owner, properties = [], assignedPropertyIds, onClose, onSubmit }) {
     const [selectedIds, setSelectedIds] = useState(assignedPropertyIds || []);
     const { toast } = useToast();
 
-    const propertyOptions = properties.map(p => ({
+    const propertyOptions = (properties || []).map(p => ({
         value: p.id,
         label: p.name,
     }));

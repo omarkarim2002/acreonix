@@ -25,11 +25,12 @@ export default function SalePropertyOwnerCard({ owner, properties, onEdit, onDel
                     <div>
                         <h4 className="font-semibold mb-2 text-sm">Assigned Properties:</h4>
                         <ul className="space-y-1">
-                            {properties.map(p => (
+                            {properties.slice(0, 3).map(p => (
                                 <li key={p.id} className="text-xs text-slate-600 truncate">
                                     - {p.name}
                                 </li>
                             ))}
+                            {properties.length > 3 && <li className="text-xs text-slate-500">...and {properties.length - 3} more.</li>}
                         </ul>
                     </div>
                 )}
@@ -41,7 +42,7 @@ export default function SalePropertyOwnerCard({ owner, properties, onEdit, onDel
                 <Button variant="outline" size="sm" onClick={onAssignProperties} className="flex-1">
                     <Home className="w-4 h-4 mr-2" /> Assign
                 </Button>
-                <Button variant="destructive" size="sm" onClick={onDelete} className="flex-1 bg-red-500/10 text-red-600 border-red-500/20 hover:bg-red-500/20">
+                <Button variant="destructive-outline" size="sm" onClick={onDelete} className="flex-1">
                     <Trash2 className="w-4 h-4 mr-2" /> Delete
                 </Button>
             </CardFooter>

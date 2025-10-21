@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 
-export default function PropertyOwnerCard({ owner, properties, onEdit, onDelete, onView }) {
+export default function PropertyOwnerCard({ owner, properties, onEdit, onDelete, onView, onAssignProperties }) {
     const ownerProperties = properties.filter(p => p.owner_id === owner.id);
 
     return (
@@ -49,18 +49,22 @@ export default function PropertyOwnerCard({ owner, properties, onEdit, onDelete,
                         {ownerProperties.length > 3 && <Badge variant="outline">+{ownerProperties.length - 3} more</Badge>}
                     </div>
                 </div>
-                <div className="w-full flex gap-2">
-                    <Button variant="outline" size="sm" className="flex-1" onClick={() => onView(owner)}>
+                <div className="w-full grid grid-cols-2 gap-2">
+                    <Button variant="outline" size="sm" className="col-span-2" onClick={() => onView(owner)}>
                         <Eye className="w-4 h-4 mr-2" />
-                        View
+                        View Details
                     </Button>
-                    <Button variant="outline" size="sm" className="flex-1" onClick={() => onEdit(owner)}>
+                    <Button variant="outline" size="sm" onClick={() => onEdit(owner)}>
                         <Edit className="w-4 h-4 mr-2" />
                         Edit
                     </Button>
-                    <Button variant="destructive-outline" size="sm" className="flex-1" onClick={() => onDelete(owner)}>
+                    <Button variant="outline" size="sm" onClick={() => onAssignProperties(owner)}>
+                        <Home className="w-4 h-4 mr-2" />
+                        Assign
+                    </Button>
+                    <Button variant="destructive-outline" size="sm" className="col-span-2" onClick={() => onDelete(owner)}>
                         <Trash2 className="w-4 h-4 mr-2" />
-                        Delete
+                        Delete Owner
                     </Button>
                 </div>
             </CardFooter>

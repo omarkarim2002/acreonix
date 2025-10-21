@@ -17,6 +17,8 @@ export default function BuildingPropertiesModal({ isOpen, onClose, building, pro
     navigate(`${createPageUrl('PropertyDetail')}?id=${propertyId}`);
   };
 
+  const buildingProperties = properties.filter(p => p.building_id === building.id);
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-2xl">
@@ -24,9 +26,9 @@ export default function BuildingPropertiesModal({ isOpen, onClose, building, pro
           <DialogTitle>Properties in {building.name}</DialogTitle>
         </DialogHeader>
         <div className="max-h-[60vh] overflow-y-auto p-4">
-          {properties.length > 0 ? (
+          {buildingProperties.length > 0 ? (
             <div className="space-y-4">
-              {properties.map(property => (
+              {buildingProperties.map(property => (
                 <Card key={property.id}>
                   <CardContent className="p-4 flex justify-between items-center">
                     <div>

@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
@@ -8,7 +9,7 @@ import { Loader2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCurrency } from '@/components/utils/currency';
 
-export default function GlobalSalesAssignmentModal({ isOpen, onClose, onAssignmentsUpdated, allProperties, allManagers, allAssignments }) {
+export default function GlobalSalesAssignmentModal({ isOpen, onClose, onAssignmentsUpdated, allProperties = [], allManagers = [], allAssignments = [] }) {
     const [assignments, setAssignments] = useState({});
     const [isSaving, setIsSaving] = useState(false);
     const { toast } = useToast();

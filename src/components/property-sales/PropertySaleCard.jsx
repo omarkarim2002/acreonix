@@ -10,20 +10,21 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import { 
-  MapPin, 
-  Bed, 
-  Bath, 
-  Maximize, 
-  Edit, 
-  Trash2, 
+import {
+  MapPin,
+  Bed,
+  Bath,
+  Maximize,
+  Edit,
+  Trash2,
   Eye,
   MoreVertical,
   CheckCircle,
   Heart,
   HeartOff,
   Share2,
-  Handshake // New icon for offers
+  Handshake, // New icon for offers
+  ArrowRightLeft // New icon for linking rental/sales properties
 } from "lucide-react";
 import { SaleProperty } from "@/api/entities";
 import { useToast } from "@/components/ui/use-toast";
@@ -32,14 +33,14 @@ import { Link } from "react-router-dom";
 import { CurrencyIcon } from '@/components/ui/CurrencyIcon';
 import PropertyOffersModal from './PropertyOffersModal'; // New component import
 
-export default function PropertySaleCard({ property, owner, managers, onEdit, onDelete, onMarkAsSold, onAcceptOffer, onRefresh, globalCurrency, convertCurrency, formatCurrency }) {
+export default function PropertySaleCard({ property, owner, managers, onEdit, onDelete, onMarkAsSold, onAcceptOffer, onRefresh, globalCurrency, convertCurrency, formatCurrency, onCreateRentalListing }) {
   const [isUpdating, setIsUpdating] = useState(false);
   const [showOffersModal, setShowOffersModal] = useState(false); // New state for offers modal
   const { toast } = useToast();
 
   const statusColors = {
     active: 'bg-green-100 text-green-800',
-    pending: 'bg-yellow-100 text-yellow-800', 
+    pending: 'bg-yellow-100 text-yellow-800',
     sold: 'bg-blue-100 text-blue-800',
     withdrawn: 'bg-red-100 text-red-800',
   };
@@ -63,7 +64,7 @@ export default function PropertySaleCard({ property, owner, managers, onEdit, on
     try {
       const savedFavorites = localStorage.getItem('acreonix_sale_favorites');
       let favorites = savedFavorites ? new Set(JSON.parse(savedFavorites)) : new Set();
-      
+
       if (favorites.has(property.id)) {
         favorites.delete(property.id);
         setIsFavorited(false);
@@ -73,7 +74,7 @@ export default function PropertySaleCard({ property, owner, managers, onEdit, on
         setIsFavorited(true);
         toast({ title: "Added to favorites" });
       }
-      
+
       localStorage.setItem('acreonix_sale_favorites', JSON.stringify([...favorites]));
     } catch (error) {
       console.error("Error updating favorites:", error);
@@ -97,7 +98,7 @@ export default function PropertySaleCard({ property, owner, managers, onEdit, on
   const getAreaDisplay = () => {
     const sqft = property.square_footage;
     const sqm = property.square_meters;
-    
+
     if (sqft && sqm) {
       return `${sqft.toLocaleString()} sq ft (${sqm.toLocaleString()} sq m)`;
     } else if (sqft) {
@@ -134,7 +135,7 @@ export default function PropertySaleCard({ property, owner, managers, onEdit, on
                 </div>
               </div>
             )}
-            
+
             {/* Status Badge */}
             <div className="absolute top-3 left-3">
               <Badge className={statusColors[property.status]}>
@@ -173,6 +174,12 @@ export default function PropertySaleCard({ property, owner, managers, onEdit, on
                       <DropdownMenuSeparator />
                     </>
                   )}
+                  {!property.rental_property_id && (
+                    <DropdownMenuItem onClick={() => onCreateRentalListing?.(property)}>
+                        <ArrowRightLeft className="w-4 h-4 mr-2" />
+                        List for Rent
+                    </DropdownMenuItem>
+                  )}
                   <DropdownMenuItem onClick={handleToggleFavorite}>
                     {isFavorited ? (
                       <>
@@ -207,7 +214,7 @@ export default function PropertySaleCard({ property, owner, managers, onEdit, on
           <div className="space-y-4">
             {/* Title and Price */}
             <div>
-              <Link 
+              <Link
                 to={`${createPageUrl('SalePropertyDetail')}?id=${property.id}`}
                 className="text-xl font-bold text-slate-800 hover:text-blue-600 transition-colors block"
               >
@@ -294,9 +301,9 @@ export default function PropertySaleCard({ property, owner, managers, onEdit, on
                 <Edit className="w-4 h-4 mr-2" />
                 Edit
               </Button>
-              <Button 
-                variant="outline" 
-                size="sm" 
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={() => onDelete(property.id, property.name)}
                 className="text-red-600 border-red-200 hover:bg-red-50 flex-1"
               >
@@ -307,7 +314,7 @@ export default function PropertySaleCard({ property, owner, managers, onEdit, on
           </div>
         </CardContent>
       </Card>
-      
+
       {showOffersModal && (
           <PropertyOffersModal
               property={property}

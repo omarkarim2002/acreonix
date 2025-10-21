@@ -75,6 +75,8 @@ export const DataBackupRecord = base44.entities.DataBackupRecord;
 
 export const SaleOffer = base44.entities.SaleOffer;
 
+export const SalesBuilding = base44.entities.SalesBuilding;
+
 
 
 // auth sdk:
