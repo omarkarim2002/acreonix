@@ -1,0 +1,2 @@
+tenant_id,email,password_hash,temporary_password,is_active,first_login,created_date,last_login,id,updated_date,created_by_id,created_by,is_sample
+"689e218185a76d16b1c6b0eb","ashraf.karim@usa.net","%qGfjVD5HTmg","%qGfjVD5HTmg","true","false","2025-08-15T09:28:15.393000","","689efdaf6c6e9196dc028a4d","2025-08-15T21:01:15.723000","689b6706d1ef15e5145ee223","ashraf1961@gmail.com","false"

@@ -88,7 +88,7 @@ import SalesTransactions from "./SalesTransactions";
 
 import Owners from "./Owners";
 
-import { BrowserRouter as Router, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes, useLocation, Navigate } from 'react-router-dom';
 
 const PAGES = {
     
@@ -294,6 +294,9 @@ function PagesContent() {
                 <Route path="/SalesTransactions" element={<SalesTransactions />} />
                 
                 <Route path="/Owners" element={<Owners />} />
+
+                {/* Catch-all: redirect unknown paths to Dashboard */}
+                <Route path="*" element={<Navigate to="/Dashboard" replace />} />
                 
             </Routes>
         </Layout>

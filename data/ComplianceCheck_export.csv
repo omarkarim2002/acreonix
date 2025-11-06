@@ -1,0 +1,2 @@
+title,category,property_id,description,status,due_date,completion_date,responsible_party,regulatory_body,certificate_number,next_due_date,cost,currency,notes,attachments,created_by_user,id,created_date,updated_date,created_by_id,created_by,is_sample
+"1","legal","1","1","pending","2025-11-06T19:00:00.000Z","","","","","","","USD","","[{""name"":""1"",""url"":""1"",""type"":""1""}]","","690d03f129fca614f8f5a9d8","2025-11-06T20:24:17.906000","2025-11-06T20:24:17.906000","689a6f0e76302c37fb75a391","okarim424@gmail.com","false"

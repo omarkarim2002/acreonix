@@ -1,0 +1,4 @@
+sale_property_id,buyer_name,offer_amount,offer_date,status,notes,created_by_user,id,created_date,updated_date,created_by_id,created_by,is_sample
+"68c572477eb1bb61d20276b8","omar","65000","2025-10-10T14:47:16.454Z","accepted","","","68e91c7f500e91c91af45d60","2025-10-10T14:47:27.591000","2025-10-10T15:00:52.890000","689a6f0e76302c37fb75a391","okarim424@gmail.com","false"
+"68e3c7c50dc0af0bb67fe8b1","aaaaa","995000","2025-10-11T07:30:35.378Z","pending","","","68ea07abb9ea1dc8b2b8583f","2025-10-11T07:30:51.311000","2025-10-11T07:30:51.311000","68b520843aca77c2d4e5be22","ashraf1961@gmail.com","false"
+"68f7d3bbfa3350764ac6801e","omar","400000","2025-10-21T18:41:51.141Z","pending","","","68f7d3f5820c0967be415a03","2025-10-21T18:41:57.729000","2025-10-21T18:41:57.729000","689a6f0e76302c37fb75a391","okarim424@gmail.com","false"

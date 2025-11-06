@@ -1,0 +1,2 @@
+account_number,account_name,account_type,parent_account_id,description,is_active,default_tax_rate,id,created_date,updated_date,created_by_id,created_by,is_sample
+"200","rental income","revenue","","","true","0","68ee8c9a1e0bd73e95c0b031","2025-10-14T17:47:06.504000","2025-10-14T17:47:06.504000","689a6f0e76302c37fb75a391","okarim424@gmail.com","false"
