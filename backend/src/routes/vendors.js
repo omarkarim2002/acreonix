@@ -111,12 +111,12 @@ export default async function vendorRoutes(fastify, options) {
       security: [{ bearerAuth: [] }],
       body: {
         type: 'object',
-        required: ['name', 'email'],
+        required: ['name'],
         properties: {
           name: { type: 'string' },
           email: { type: 'string', format: 'email' },
           phone: { type: 'string' },
-          company_name: { type: 'string' },
+          company: { type: 'string' },
           service_type: { type: 'string' },
           license_number: { type: 'string' },
           address: { type: 'string' },
@@ -127,13 +127,18 @@ export default async function vendorRoutes(fastify, options) {
       },
     },
     handler: async (request, reply) => {
-      const data = request.body;
+      const raw = request.body;
+      // Map deprecated company_name to company if provided
+      const data = { ...raw };
+      if (data.company_name && !data.company) {
+        data.company = data.company_name;
+        delete data.company_name;
+      }
 
       const vendor = await fastify.prisma.vendor.create({
         data: {
           ...data,
           created_by_user: request.user.email,
-          created_by_id: request.user.id,
           created_by: request.user.email,
         },
       });

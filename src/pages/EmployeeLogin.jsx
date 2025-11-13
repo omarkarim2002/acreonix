@@ -4,10 +4,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Loader2, Building2, AlertCircle } from 'lucide-react';
-import { employeeLogin } from '@/api/functions';
 import { createPageUrl } from '@/utils';
+import { useAuth } from '@/contexts/AuthContext.jsx';
 
 export default function EmployeeLogin() {
+    const { login } = useAuth();
     const [credentials, setCredentials] = useState({
         email: '',
         password: ''
@@ -24,26 +25,16 @@ export default function EmployeeLogin() {
         setError('');
 
         try {
-            const { data } = await employeeLogin({
-                email: credentials.email,
-                password: credentials.password
-            });
-
-            if (data.success) {
-                if (data.requires_password_change) {
-                    setRequiresPasswordChange(true);
-                } else {
-                    // Store employee data in session storage for the employee dashboard
-                    sessionStorage.setItem('acreonix_employee', JSON.stringify(data.employee));
-                    // Redirect to employee dashboard
-                    window.location.href = createPageUrl('EmployeeDashboard');
-                }
+            const res = await login(credentials.email, credentials.password);
+            // If backend indicates password reset needed in future, handle here
+            if (res?.requires_password_change) {
+                setRequiresPasswordChange(true);
             } else {
-                setError(data.error || 'Login failed');
+                window.location.href = createPageUrl('Dashboard');
             }
-        } catch (error) {
-            console.error('Login error:', error);
-            setError(error.response?.data?.error || 'Login failed. Please try again.');
+        } catch (err) {
+            console.error('Login error:', err);
+            setError(err?.data?.error || err?.message || 'Login failed. Please try again.');
         }
         setIsLoading(false);
     };

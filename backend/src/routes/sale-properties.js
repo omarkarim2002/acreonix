@@ -39,8 +39,10 @@ export default async function salePropertyRoutes(fastify, options) {
           skip: (page - 1) * limit,
           take: limit,
           include: {
-            sales_manager: {
-              select: { id: true, name: true, email: true, phone: true },
+            assignments: {
+              include: {
+                manager: { select: { id: true, name: true, email: true, phone: true } },
+              },
             },
             owner: {
               select: { id: true, name: true, email: true },
@@ -123,12 +125,11 @@ export default async function salePropertyRoutes(fastify, options) {
           sale_price: { type: 'string' },
           currency: { type: 'string', default: 'USD' },
           property_type: { type: 'string' },
-          bedrooms: { type: 'integer' },
-          bathrooms: { type: 'integer' },
-          area_sqft: { type: 'string' },
+          bedrooms: { type: 'number' },
+          bathrooms: { type: 'number' },
+          square_footage: { type: 'string' },
           year_built: { type: 'integer' },
           status: { type: 'string', default: 'available' },
-          sales_manager_id: { type: 'string' },
           owner_id: { type: 'string' },
           attachments: { type: 'array' },
           custom_fields: { type: 'object' },
@@ -142,7 +143,6 @@ export default async function salePropertyRoutes(fastify, options) {
         data: {
           ...data,
           created_by_user: request.user.email,
-          created_by_id: request.user.id,
           created_by: request.user.email,
         },
       });
@@ -176,12 +176,11 @@ export default async function salePropertyRoutes(fastify, options) {
           sale_price: { type: 'string' },
           currency: { type: 'string' },
           property_type: { type: 'string' },
-          bedrooms: { type: 'integer' },
-          bathrooms: { type: 'integer' },
-          area_sqft: { type: 'string' },
+          bedrooms: { type: 'number' },
+          bathrooms: { type: 'number' },
+          square_footage: { type: 'string' },
           year_built: { type: 'integer' },
           status: { type: 'string' },
-          sales_manager_id: { type: 'string' },
           owner_id: { type: 'string' },
           attachments: { type: 'array' },
           custom_fields: { type: 'object' },

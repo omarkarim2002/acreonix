@@ -11,7 +11,7 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:studio": "prisma studio",
     "prisma:seed": "node prisma/seed.js",
-    "docker:up": "docker-compose up -d",
+    "seed": "node src/scripts/seed.js",
     "docker:down": "docker-compose down",
     "docker:logs": "docker-compose logs -f",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"

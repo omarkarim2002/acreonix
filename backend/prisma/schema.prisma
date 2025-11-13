@@ -2,7 +2,9 @@
 // Learn more about it: https://pris.ly/d/prisma-schema
 
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
+  // Support both Alpine (musl) and Debian/Ubuntu (glibc) arm64 variants
+  binaryTargets = ["native", "linux-musl-arm64-openssl-3.0.x", "linux-arm64-openssl-3.0.x"]
 }
 
 datasource db {

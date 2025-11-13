@@ -127,7 +127,6 @@ export default async function ownerRoutes(fastify, options) {
         data: {
           ...data,
           created_by_user: request.user.email,
-          created_by_id: request.user.id,
           created_by: request.user.email,
         },
       });

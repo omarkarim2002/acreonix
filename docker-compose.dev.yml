@@ -1,0 +1,95 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: acreonix-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: acreonix
+      POSTGRES_PASSWORD: acreonix_secure_password
+      POSTGRES_DB: acreonix_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/prisma/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U acreonix -d acreonix_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - acreonix-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: acreonix-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - acreonix-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+      network: host
+    container_name: acreonix-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://acreonix:acreonix_secure_password@postgres:5432/acreonix_db
+      JWT_SECRET: ${JWT_SECRET:-your-super-secret-jwt-key-change-in-production}
+      NODE_ENV: development
+      PORT: 3001
+      HOST: 0.0.0.0
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./backend/src:/app/src
+      - ./backend/uploads:/app/uploads
+      - ./backend/logs:/app/logs
+    networks:
+      - acreonix-network
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+      network: host
+    container_name: acreonix-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_BASE: http://localhost:3001
+    volumes:
+      - ./src:/app/src
+      - ./public:/app/public
+      - ./index.html:/app/index.html
+      - ./vite.config.js:/app/vite.config.js
+    networks:
+      - acreonix-network
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  acreonix-network:
+    driver: bridge

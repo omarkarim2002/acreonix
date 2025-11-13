@@ -4,11 +4,11 @@ WORKDIR /app
 
 # Install dependencies (include dev deps so Prisma CLI is available)
 COPY package*.json ./
-RUN npm ci
+RUN npm install --production=false
 
 # Copy Prisma schema and generate client
 COPY prisma ./prisma
-RUN npx prisma generate
+RUN npm run prisma:generate
 
 # Copy application code
 COPY src ./src

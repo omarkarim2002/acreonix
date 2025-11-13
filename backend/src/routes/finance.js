@@ -94,11 +94,10 @@ export default async function financeRoutes(fastify, options) {
         properties: {
           account_name: { type: 'string' },
           account_number: { type: 'string' },
-          account_type: { type: 'string', enum: ['bank', 'cash', 'credit-card'] },
-          bank_name: { type: 'string' },
+          account_type: { type: 'string' },
           currency: { type: 'string', default: 'USD' },
-          balance: { type: 'string', default: '0' },
           description: { type: 'string' },
+          opening_balance: { type: 'string' },
           custom_fields: { type: 'object' },
         },
       },
@@ -110,7 +109,6 @@ export default async function financeRoutes(fastify, options) {
         data: {
           ...data,
           created_by_user: request.user.email,
-          created_by_id: request.user.id,
           created_by: request.user.email,
         },
       });

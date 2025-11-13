@@ -124,7 +124,7 @@ export default async function maintenanceRoutes(fastify, options) {
           estimated_cost: { type: 'string' },
           actual_cost: { type: 'string' },
           scheduled_date: { type: 'string', format: 'date' },
-          completed_date: { type: 'string', format: 'date' },
+          completion_date: { type: 'string', format: 'date' },
           attachments: { type: 'array' },
           custom_fields: { type: 'object' },
         },
@@ -137,7 +137,6 @@ export default async function maintenanceRoutes(fastify, options) {
         data: {
           ...data,
           created_by_user: request.user.email,
-          created_by_id: request.user.id,
           created_by: request.user.email,
         },
       });
@@ -171,7 +170,7 @@ export default async function maintenanceRoutes(fastify, options) {
           estimated_cost: { type: 'string' },
           actual_cost: { type: 'string' },
           scheduled_date: { type: 'string', format: 'date' },
-          completed_date: { type: 'string', format: 'date' },
+          completion_date: { type: 'string', format: 'date' },
           attachments: { type: 'array' },
           custom_fields: { type: 'object' },
         },

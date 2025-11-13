@@ -118,7 +118,6 @@ export default async function buildingRoutes(fastify, options) {
           city: { type: 'string' },
           country: { type: 'string' },
           image_url: { type: 'string' },
-          description: { type: 'string' },
           attachments: { type: 'array' },
           custom_fields: { type: 'object' },
         },
@@ -131,7 +130,6 @@ export default async function buildingRoutes(fastify, options) {
         data: {
           ...data,
           created_by_user: request.user.email,
-          created_by_id: request.user.id,
           created_by: request.user.email,
         },
       });

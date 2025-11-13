@@ -52,6 +52,7 @@ export default async function transactionRoutes(fastify, options) {
         fastify.prisma.transaction.findMany({
           where,
           skip: (page - 1) * limit,
+         source_lease_id: { type: 'string' },
           take: limit,
           include: {
             property: {
@@ -73,7 +74,7 @@ export default async function transactionRoutes(fastify, options) {
         data: transactions,
         pagination: {
           page,
-          limit,
+        ...(source_lease_id && { source_lease_id }),
           total,
           totalPages: Math.ceil(total / limit),
         },
@@ -127,7 +128,7 @@ export default async function transactionRoutes(fastify, options) {
     schema: {
       description: 'Create a new transaction',
       tags: ['Transactions'],
-      security: [{ bearerAuth: [] }],
+         source_lease_id: { type: 'string' },
       body: {
         type: 'object',
         required: ['type', 'category', 'amount', 'date'],
@@ -159,7 +160,6 @@ export default async function transactionRoutes(fastify, options) {
         data: {
           ...data,
           created_by_user: request.user.email,
-          created_by_id: request.user.id,
           created_by: request.user.email,
         },
       });

@@ -1,0 +1,34 @@
+# Backend Dockerfile optimized for ARM64/M-series Macs
+FROM node:20-slim
+
+WORKDIR /app
+
+# Install only necessary system deps (openssl present by default in slim)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+	ca-certificates && rm -rf /var/lib/apt/lists/*
+
+ENV NODE_ENV=development \
+	NPM_CONFIG_FETCH_RETRIES=5 \
+	NPM_CONFIG_FETCH_RETRY_MINTIMEOUT=20000 \
+	NPM_CONFIG_FETCH_RETRY_MAXTIMEOUT=120000 \
+	NPM_CONFIG_REGISTRY=https://registry.npmjs.org
+
+# Copy package files
+COPY package*.json ./
+
+# Install dependencies (keep dev deps for Prisma + nodemon)
+RUN npm install --legacy-peer-deps --no-audit --no-fund
+
+# Copy Prisma schema and generate client (now includes both musl + glibc targets)
+COPY prisma ./prisma
+RUN npx prisma generate
+
+# Copy application code
+COPY src ./src
+
+# Create required directories
+RUN mkdir -p uploads logs
+
+EXPOSE 3001
+
+CMD ["node", "src/server.js"]

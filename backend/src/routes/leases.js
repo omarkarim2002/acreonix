@@ -111,7 +111,7 @@ export default async function leaseRoutes(fastify, options) {
       security: [{ bearerAuth: [] }],
       body: {
         type: 'object',
-        required: ['property_id', 'tenant_id', 'rent_amount', 'lease_start', 'lease_end'],
+        required: ['property_id', 'tenant_id', 'rent_amount', 'lease_start_date', 'lease_end_date'],
         properties: {
           property_id: { type: 'string' },
           tenant_id: { type: 'string' },
@@ -119,8 +119,8 @@ export default async function leaseRoutes(fastify, options) {
           rent_frequency: { type: 'string' },
           security_deposit: { type: 'string' },
           currency: { type: 'string', default: 'USD' },
-          lease_start: { type: 'string', format: 'date' },
-          lease_end: { type: 'string', format: 'date' },
+          lease_start_date: { type: 'string', format: 'date' },
+          lease_end_date: { type: 'string', format: 'date' },
           lease_terms: { type: 'string' },
           status: { type: 'string', default: 'draft' },
           additional_tenant_ids: { type: 'array' },
@@ -136,7 +136,6 @@ export default async function leaseRoutes(fastify, options) {
         data: {
           ...data,
           created_by_user: request.user.email,
-          created_by_id: request.user.id,
           created_by: request.user.email,
         },
       });
@@ -166,8 +165,8 @@ export default async function leaseRoutes(fastify, options) {
           rent_frequency: { type: 'string' },
           security_deposit: { type: 'string' },
           currency: { type: 'string' },
-          lease_start: { type: 'string', format: 'date' },
-          lease_end: { type: 'string', format: 'date' },
+          lease_start_date: { type: 'string', format: 'date' },
+          lease_end_date: { type: 'string', format: 'date' },
           lease_terms: { type: 'string' },
           status: { type: 'string' },
           generated_pdf_url: { type: 'string' },
