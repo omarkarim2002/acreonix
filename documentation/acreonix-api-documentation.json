@@ -1,0 +1,497 @@
+{
+  "apiDocumentation": {
+    "title": "Acreonix Property Management API Documentation",
+    "version": "1.0.0",
+    "description": "Complete API documentation for the Acreonix property management system including entity operations, integrations, and custom functions.",
+    "baseUrl": "https://your-app-domain.base44.app",
+    "authentication": {
+      "type": "Bearer Token",
+      "description": "All API requests require authentication using a Bearer token in the Authorization header",
+      "header": "Authorization: Bearer <token data-filename='components/documentation/ApiDocumentation' data-linenumber='16' data-visual-selector-id='components/documentation/ApiDocumentation16'>"
+    }
+  },
+  "entities": {
+    "description": "CRUD operations for all data entities. Replace {entityName} with the actual entity name.",
+    "basePattern": "/api/entities/{entityName}",
+    "operations": {
+      "list": {
+        "method": "GET",
+        "endpoint": "/api/entities/{entityName}",
+        "description": "List all records of an entity with optional sorting and pagination",
+        "headers": {
+          "Authorization": "Bearer <token data-filename='components/documentation/ApiDocumentation' data-linenumber='30' data-visual-selector-id='components/documentation/ApiDocumentation30'>",
+          "Content-Type": "application/json"
+        },
+        "queryParameters": {
+          "sort": {
+            "type": "string",
+            "description": "Field to sort by (prefix with - for descending)",
+            "example": "-created_date"
+          },
+          "limit": {
+            "type": "number",
+            "description": "Maximum number of records to return",
+            "example": 50
+          },
+          "skip": {
+            "type": "number",
+            "description": "Number of records to skip (for pagination)",
+            "example": 0
+          }
+        },
+        "response": {
+          "200": {
+            "description": "Success",
+            "body": [
+              {
+                "id": "uuid",
+                "created_date": "2024-01-01T00:00:00Z",
+                "updated_date": "2024-01-01T00:00:00Z",
+                "created_by": "user@example.com",
+                "...": "entity-specific fields"
+              }
+            ]
+          },
+          "401": {
+            "description": "Unauthorized",
+            "body": {
+              "error": "Authentication required"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "body": {
+              "error": "Insufficient permissions"
+            }
+          }
+        }
+      },
+      "filter": {
+        "method": "POST",
+        "endpoint": "/api/entities/{entityName}/filter",
+        "description": "Filter records based on specified criteria",
+        "headers": {
+          "Authorization": "Bearer <token data-filename='components/documentation/ApiDocumentation' data-linenumber='79' data-visual-selector-id='components/documentation/ApiDocumentation79'>",
+          "Content-Type": "application/json"
+        },
+        "requestBody": {
+          "query": {
+            "type": "object",
+            "description": "Filter criteria",
+            "example": {
+              "status": "active",
+              "created_by": "user@example.com"
+            }
+          },
+          "sort": {
+            "type": "string",
+            "description": "Sort order",
+            "example": "-created_date"
+          },
+          "limit": {
+            "type": "number",
+            "example": 20
+          }
+        },
+        "response": {
+          "200": {
+            "description": "Success",
+            "body": [
+              {
+                "id": "uuid",
+                "...": "filtered entity records"
+              }
+            ]
+          }
+        }
+      },
+      "create": {
+        "method": "POST",
+        "endpoint": "/api/entities/{entityName}",
+        "description": "Create a new record",
+        "headers": {
+          "Authorization": "Bearer <token data-filename='components/documentation/ApiDocumentation' data-linenumber='119' data-visual-selector-id='components/documentation/ApiDocumentation119'>",
+          "Content-Type": "application/json"
+        },
+        "requestBody": {
+          "type": "object",
+          "description": "Entity data matching the entity schema",
+          "example": {
+            "name": "Example Property",
+            "address": "123 Main St",
+            "created_by_user": "user@example.com"
+          }
+        },
+        "response": {
+          "201": {
+            "description": "Created",
+            "body": {
+              "id": "uuid",
+              "created_date": "2024-01-01T00:00:00Z",
+              "...": "created entity data"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "body": {
+              "error": "Invalid data"
+            }
+          }
+        }
+      },
+      "update": {
+        "method": "PUT",
+        "endpoint": "/api/entities/{entityName}/{id}",
+        "description": "Update an existing record",
+        "headers": {
+          "Authorization": "Bearer <token data-filename='components/documentation/ApiDocumentation' data-linenumber='152' data-visual-selector-id='components/documentation/ApiDocumentation152'>",
+          "Content-Type": "application/json"
+        },
+        "pathParameters": {
+          "id": {
+            "type": "string",
+            "description": "Record ID",
+            "required": true
+          }
+        },
+        "requestBody": {
+          "type": "object",
+          "description": "Fields to update",
+          "example": {
+            "name": "Updated Name",
+            "status": "active"
+          }
+        },
+        "response": {
+          "200": {
+            "description": "Success",
+            "body": {
+              "id": "uuid",
+              "updated_date": "2024-01-01T00:00:00Z",
+              "...": "updated entity data"
+            }
+          }
+        }
+      },
+      "delete": {
+        "method": "DELETE",
+        "endpoint": "/api/entities/{entityName}/{id}",
+        "description": "Delete a record",
+        "headers": {
+          "Authorization": "Bearer <token data-filename='components/documentation/ApiDocumentation' data-linenumber='187' data-visual-selector-id='components/documentation/ApiDocumentation187'>"
+        },
+        "pathParameters": {
+          "id": {
+            "type": "string",
+            "description": "Record ID",
+            "required": true
+          }
+        },
+        "response": {
+          "204": {
+            "description": "No Content - Successfully deleted"
+          },
+          "404": {
+            "description": "Not Found",
+            "body": {
+              "error": "Record not found"
+            }
+          }
+        }
+      },
+      "bulkCreate": {
+        "method": "POST",
+        "endpoint": "/api/entities/{entityName}/bulk",
+        "description": "Create multiple records at once",
+        "headers": {
+          "Authorization": "Bearer <token data-filename='components/documentation/ApiDocumentation' data-linenumber='212' data-visual-selector-id='components/documentation/ApiDocumentation212'>",
+          "Content-Type": "application/json"
+        },
+        "requestBody": {
+          "type": "array",
+          "description": "Array of entity objects to create",
+          "example": [
+            {
+              "name": "Property 1",
+              "address": "Address 1"
+            },
+            {
+              "name": "Property 2",
+              "address": "Address 2"
+            }
+          ]
+        },
+        "response": {
+          "201": {
+            "description": "Created",
+            "body": [
+              {
+                "id": "uuid1",
+                "...": "created data"
+              },
+              {
+                "id": "uuid2",
+                "...": "created data"
+              }
+            ]
+          }
+        }
+      },
+      "schema": {
+        "method": "GET",
+        "endpoint": "/api/entities/{entityName}/schema",
+        "description": "Get the JSON schema for an entity",
+        "headers": {
+          "Authorization": "Bearer <token data-filename='components/documentation/ApiDocumentation' data-linenumber='239' data-visual-selector-id='components/documentation/ApiDocumentation239'>"
+        },
+        "response": {
+          "200": {
+            "description": "Success",
+            "body": {
+              "type": "object",
+              "properties": {
+                "...": "entity schema definition"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "specificEntities": {
+    "Property": {
+      "description": "Rental property management",
+      "endpoint": "/api/entities/Property",
+      "schema": {
+        "name": "string (required)",
+        "address": "string (required)",
+        "city": "string",
+        "country": "string",
+        "owner_id": "string (foreign key)",
+        "building_id": "string (foreign key)",
+        "manager_id": "string (foreign key)",
+        "monthly_rent": "number",
+        "currency": "enum[USD, GBP, EUR, AED]",
+        "property_type": "enum[apartment, house, condo, townhouse, commercial, other]",
+        "status": "enum[occupied, vacant, maintenance]",
+        "bedrooms": "number",
+        "bathrooms": "number",
+        "square_footage": "number"
+      }
+    },
+    "Transaction": {
+      "description": "Financial transactions for properties",
+      "endpoint": "/api/entities/Transaction",
+      "schema": {
+        "property_id": "string (foreign key)",
+        "sale_property_id": "string (foreign key)",
+        "transaction_context": "enum[rental, sale]",
+        "type": "enum[income, expense] (required)",
+        "category": "string (required)",
+        "amount": "number (required)",
+        "date": "date (required)",
+        "currency": "enum[USD, GBP, EUR, AED]",
+        "status": "enum[pending, completed, cancelled, cheque_pending, due, bounced_cheque]",
+        "payment_method": "enum[cash, bank_transfer, cheque, card, other]"
+      }
+    },
+    "Tenant": {
+      "description": "Tenant information and management",
+      "endpoint": "/api/entities/Tenant",
+      "schema": {
+        "name": "string (required)",
+        "email": "string",
+        "phone": "string",
+        "property_id": "string (required, foreign key)",
+        "lease_start": "date",
+        "lease_end": "date",
+        "status": "enum[active, inactive, pending]",
+        "is_primary_tenant": "boolean",
+        "rent_frequency": "enum[monthly, quarterly, yearly]"
+      }
+    },
+    "Lease": {
+      "description": "Lease agreements",
+      "endpoint": "/api/entities/Lease",
+      "schema": {
+        "property_id": "string (required, foreign key)",
+        "tenant_id": "string (required, foreign key)",
+        "lease_start_date": "date (required)",
+        "lease_end_date": "date (required)",
+        "rent_amount": "number (required)",
+        "rent_frequency": "enum[monthly, quarterly, bi-annually, annually]",
+        "security_deposit": "number",
+        "status": "enum[draft, active, expired, terminated]"
+      }
+    },
+    "SaleProperty": {
+      "description": "Properties for sale",
+      "endpoint": "/api/entities/SaleProperty",
+      "schema": {
+        "name": "string (required)",
+        "address": "string (required)",
+        "listing_price": "number (required)",
+        "currency": "enum[USD, GBP, EUR, AED]",
+        "property_type": "enum[apartment, house, condo, townhouse, villa, penthouse, studio, land, commercial, other]",
+        "status": "enum[active, pending, sold, withdrawn]",
+        "bedrooms": "number",
+        "bathrooms": "number",
+        "square_footage": "number"
+      }
+    }
+  },
+  "integrations": {
+    "description": "Built-in integration functions available in the app",
+    "baseUrl": "/api/integrations",
+    "Core.InvokeLLM": {
+      "method": "POST",
+      "endpoint": "/api/integrations/Core/InvokeLLM",
+      "description": "Generates a response from an LLM with a prompt",
+      "headers": {
+        "Authorization": "Bearer <token data-filename='components/documentation/ApiDocumentation' data-linenumber='352' data-visual-selector-id='components/documentation/ApiDocumentation352'>",
+        "Content-Type": "application/json"
+      },
+      "requestBody": {
+        "prompt": "string (required)",
+        "add_context_from_internet": "boolean (default: false)",
+        "response_json_schema": "object (optional)",
+        "file_urls": "array of strings (optional)"
+      },
+      "response": {
+        "200": {
+          "response": "string or object"
+        }
+      }
+    },
+    "Core.SendEmail": {
+      "method": "POST",
+      "endpoint": "/api/integrations/Core/SendEmail",
+      "description": "Sends an email to a user",
+      "requestBody": {
+        "to": "string (required)",
+        "subject": "string (required)",
+        "body": "string (required)",
+        "from_name": "string (optional)"
+      }
+    },
+    "Core.UploadFile": {
+      "method": "POST",
+      "endpoint": "/api/integrations/Core/UploadFile",
+      "description": "Uploads a file",
+      "response": {
+        "200": {
+          "file_url": "string"
+        }
+      }
+    },
+    "Core.GenerateImage": {
+      "method": "POST",
+      "endpoint": "/api/integrations/Core/GenerateImage",
+      "description": "Generate AI image",
+      "requestBody": {
+        "prompt": "string (required)"
+      },
+      "response": {
+        "200": {
+          "url": "string"
+        }
+      }
+    },
+    "Core.ExtractDataFromUploadedFile": {
+      "method": "POST",
+      "endpoint": "/api/integrations/Core/ExtractDataFromUploadedFile",
+      "description": "Extract structured data from files",
+      "requestBody": {
+        "file_url": "string (required)",
+        "json_schema": "object (required)"
+      },
+      "response": {
+        "200": {
+          "status": "success|error",
+          "output": "array or object",
+          "details": "string or null"
+        }
+      }
+    }
+  },
+  "authentication": {
+    "login": {
+      "method": "POST",
+      "endpoint": "/api/auth/login",
+      "requestBody": {
+        "email": "string (required)",
+        "password": "string (required)"
+      },
+      "response": {
+        "200": {
+          "token": "jwt-token",
+          "user": "object"
+        }
+      }
+    },
+    "me": {
+      "method": "GET",
+      "endpoint": "/api/auth/me",
+      "headers": {
+        "Authorization": "Bearer <token data-filename='components/documentation/ApiDocumentation' data-linenumber='437' data-visual-selector-id='components/documentation/ApiDocumentation437'>"
+      },
+      "response": {
+        "200": {
+          "id": "uuid",
+          "email": "string",
+          "full_name": "string",
+          "role": "string"
+        }
+      }
+    },
+    "updateMe": {
+      "method": "PUT",
+      "endpoint": "/api/auth/me",
+      "headers": {
+        "Authorization": "Bearer <token data-filename='components/documentation/ApiDocumentation' data-linenumber='453' data-visual-selector-id='components/documentation/ApiDocumentation453'>",
+        "Content-Type": "application/json"
+      },
+      "requestBody": {
+        "full_name": "string",
+        "phone": "string",
+        "...": "other updatable fields"
+      }
+    },
+    "logout": {
+      "method": "POST",
+      "endpoint": "/api/auth/logout"
+    }
+  },
+  "errorCodes": {
+    "400": "Bad Request - Invalid request data",
+    "401": "Unauthorized - Authentication required",
+    "403": "Forbidden - Insufficient permissions",
+    "404": "Not Found - Resource doesn't exist",
+    "409": "Conflict - Duplicate or conflicting data",
+    "422": "Unprocessable Entity - Schema mismatch",
+    "429": "Too Many Requests - Rate limit exceeded",
+    "500": "Internal Server Error",
+    "503": "Service Unavailable"
+  },
+  "rateLimits": {
+    "default": {
+      "requests_per_minute": 60,
+      "requests_per_hour": 1000
+    },
+    "authenticated": {
+      "requests_per_minute": 120,
+      "requests_per_hour": 5000
+    }
+  },
+  "bestPractices": {
+    "authentication": "Always include Bearer token in Authorization header",
+    "errorHandling": "Check response status codes and handle errors appropriately",
+    "rateLimiting": "Implement exponential backoff for rate limit errors (429)",
+    "caching": "Cache entity schema responses to reduce API calls",
+    "batching": "Use bulk operations when creating/updating multiple records",
+    "pagination": "Always use pagination for large datasets",
+    "filtering": "Use server-side filtering instead of fetching all records",
+    "webhooks": "Use webhooks for real-time updates instead of polling",
+    "security": "Never expose API tokens in client-side code"
+  }
+}

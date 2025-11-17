@@ -66,6 +66,12 @@ import EmployeeLogin from "./EmployeeLogin";
 
 import EmployeeDashboard from "./EmployeeDashboard";
 
+import EmployeeRegister from "./EmployeeRegister";
+
+import ForgotPassword from "./ForgotPassword";
+
+import ResetPassword from "./ResetPassword";
+
 import TenantAccounts from "./TenantAccounts";
 
 import SubscriptionLanding from "./SubscriptionLanding";
@@ -88,7 +94,9 @@ import SalesTransactions from "./SalesTransactions";
 
 import Owners from "./Owners";
 
-import { BrowserRouter as Router, Route, Routes, useLocation } from 'react-router-dom';
+import ProtectedRoute from "../components/ProtectedRoute";
+
+import { BrowserRouter as Router, Route, Routes, useLocation, Navigate } from 'react-router-dom';
 
 const PAGES = {
     
@@ -157,6 +165,12 @@ const PAGES = {
     EmployeeLogin: EmployeeLogin,
     
     EmployeeDashboard: EmployeeDashboard,
+
+    EmployeeRegister: EmployeeRegister,
+
+    ForgotPassword: ForgotPassword,
+
+    ResetPassword: ResetPassword,
     
     TenantAccounts: TenantAccounts,
     
@@ -200,103 +214,76 @@ function PagesContent() {
     const location = useLocation();
     const currentPage = _getCurrentPage(location.pathname);
     
-    return (
+    // Public routes that don't require authentication
+    const publicRoutes = [
+        <Route key="employee-login" path="/EmployeeLogin" element={<EmployeeLogin />} />,
+        <Route key="employee-register" path="/EmployeeRegister" element={<EmployeeRegister />} />,
+        <Route key="forgot-password" path="/ForgotPassword" element={<ForgotPassword />} />,
+        <Route key="reset-password" path="/ResetPassword" element={<ResetPassword />} />,
+        <Route key="public-property" path="/PublicPropertyView" element={<PublicPropertyView />} />,
+        <Route key="subscription" path="/SubscriptionLanding" element={<SubscriptionLanding />} />,
+        <Route key="privacy" path="/PrivacyPolicy" element={<PrivacyPolicy />} />
+    ];
+
+    // Protected routes wrapped in Layout
+    const protectedContent = (
         <Layout currentPageName={currentPage}>
             <Routes>            
-                
-                    <Route path="/" element={<Dashboard />} />
-                
-                
+                <Route path="/" element={<Dashboard />} />
                 <Route path="/Dashboard" element={<Dashboard />} />
-                
                 <Route path="/Properties" element={<Properties />} />
-                
                 <Route path="/Transactions" element={<Transactions />} />
-                
                 <Route path="/Reports" element={<Reports />} />
-                
                 <Route path="/PropertyManager" element={<PropertyManager />} />
-                
                 <Route path="/TaxCalculator" element={<TaxCalculator />} />
-                
                 <Route path="/FinancialStatements" element={<FinancialStatements />} />
-                
                 <Route path="/Analytics" element={<Analytics />} />
-                
                 <Route path="/Tenants" element={<Tenants />} />
-                
                 <Route path="/PropertyManagers" element={<PropertyManagers />} />
-                
                 <Route path="/Calendar" element={<Calendar />} />
-                
                 <Route path="/BusinessManagement" element={<BusinessManagement />} />
-                
                 <Route path="/EmployeeManagement" element={<EmployeeManagement />} />
-                
                 <Route path="/AccountSettings" element={<AccountSettings />} />
-                
                 <Route path="/SuperAdminDashboard" element={<SuperAdminDashboard />} />
-                
                 <Route path="/LeaseManagement" element={<LeaseManagement />} />
-                
                 <Route path="/MaintenanceManagement" element={<MaintenanceManagement />} />
-                
                 <Route path="/Vendors" element={<Vendors />} />
-                
                 <Route path="/TenantPortal" element={<TenantPortal />} />
-                
                 <Route path="/LeaseDocuments" element={<LeaseDocuments />} />
-                
                 <Route path="/LeaseTemplateUpload" element={<LeaseTemplateUpload />} />
-                
                 <Route path="/Messages" element={<Messages />} />
-                
                 <Route path="/LegalCompliance" element={<LegalCompliance />} />
-                
                 <Route path="/ArchivedLegalItems" element={<ArchivedLegalItems />} />
-                
                 <Route path="/TenantComplaints" element={<TenantComplaints />} />
-                
                 <Route path="/DataUpload" element={<DataUpload />} />
-                
                 <Route path="/FinanceAccounts" element={<FinanceAccounts />} />
-                
-                <Route path="/PrivacyPolicy" element={<PrivacyPolicy />} />
-                
                 <Route path="/SupabaseSync" element={<SupabaseSync />} />
-                
                 <Route path="/LeaseTemplates" element={<LeaseTemplates />} />
-                
                 <Route path="/Buildings" element={<Buildings />} />
-                
-                <Route path="/EmployeeLogin" element={<EmployeeLogin />} />
-                
                 <Route path="/EmployeeDashboard" element={<EmployeeDashboard />} />
-                
                 <Route path="/TenantAccounts" element={<TenantAccounts />} />
-                
-                <Route path="/SubscriptionLanding" element={<SubscriptionLanding />} />
-                
                 <Route path="/AdminDashboard" element={<AdminDashboard />} />
-                
                 <Route path="/PropertyDetail" element={<PropertyDetail />} />
-                
                 <Route path="/SalePropertyDetail" element={<SalePropertyDetail />} />
-                
-                <Route path="/PublicPropertyView" element={<PublicPropertyView />} />
-                
                 <Route path="/DataDownload" element={<DataDownload />} />
-                
                 <Route path="/DataBackup" element={<DataBackup />} />
-                
                 <Route path="/BouncedCheques" element={<BouncedCheques />} />
-                
                 <Route path="/SalesTransactions" element={<SalesTransactions />} />
-                
                 <Route path="/Owners" element={<Owners />} />
-                
+                {/* Catch-all: redirect unknown paths to Dashboard */}
+                <Route path="*" element={<Navigate to="/Dashboard" replace />} />
             </Routes>
         </Layout>
+    );
+    
+    return (
+        <Routes>
+            {/* Public routes */}
+            {publicRoutes}
+            
+            {/* All other routes require authentication */}
+            <Route path="*" element={<ProtectedRoute>{protectedContent}</ProtectedRoute>} />
+        </Routes>
     );
 }
 

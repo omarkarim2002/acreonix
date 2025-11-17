@@ -1,0 +1,2 @@
+finance_account_id,shared_with_email,shared_by_email,shared_date,status,permission_level,id,created_date,updated_date,created_by_id,created_by,is_sample
+"1","1","1","","pending","view","690d043cc13e850b9c3d652e","2025-11-06T20:25:32.479000","2025-11-06T20:25:32.479000","689a6f0e76302c37fb75a391","okarim424@gmail.com","false"

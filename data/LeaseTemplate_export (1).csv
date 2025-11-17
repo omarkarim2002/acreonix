@@ -1,0 +1,2 @@
+template_name,created_by_user,clauses,is_default,id,created_date,updated_date,created_by_id,created_by,is_sample
+"test","","[{""title"":""test"",""content"":""test""}]","false","690ce937717b3d8af60db897","2025-11-06T18:30:15.301000","2025-11-06T18:30:15.301000","689a6f0e76302c37fb75a391","okarim424@gmail.com","false"

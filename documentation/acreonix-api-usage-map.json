@@ -1,0 +1,640 @@
+{
+  "overview": {
+    "totalPages": 25,
+    "totalComponents": 50,
+    "totalEntityTypes": 34,
+    "totalIntegrations": 6,
+    "totalCustomFunctions": 8
+  },
+  "entityOperations": {
+    "Property": {
+      "operations": [
+        "list",
+        "filter",
+        "create",
+        "update",
+        "delete",
+        "bulkCreate"
+      ],
+      "usedIn": {
+        "pages": [
+          "Dashboard.js - Property.list() to load all properties",
+          "Properties.js - Property CRUD operations for rental management",
+          "Transactions.js - Property.list() for transaction linking",
+          "Reports.js - Property.list() for financial reports",
+          "Analytics.js - Property.list() for data analysis",
+          "TaxCalculator.js - Property.list() for tax calculations",
+          "Calendar.js - Property.list() for property-related events",
+          "MaintenanceManagement.js - Property.list() for maintenance tracking",
+          "LeaseManagement.js - Property.list() for lease creation",
+          "Tenants.js - Property.list() and Property.update() for tenant assignments"
+        ],
+        "components": [
+          "PropertyForm.jsx - Property.create() and Property.update()",
+          "PropertyCard.jsx - Displays property data",
+          "PropertyViewModal.jsx - Property details display",
+          "SharePropertyDialog.jsx - Property sharing functionality"
+        ]
+      }
+    },
+    "Transaction": {
+      "operations": [
+        "list",
+        "filter",
+        "create",
+        "update",
+        "delete",
+        "bulkCreate"
+      ],
+      "usedIn": {
+        "pages": [
+          "Dashboard.js - Transaction.list() for financial overview",
+          "Transactions.js - Full CRUD for transaction management",
+          "Reports.js - Transaction.list() for financial reporting",
+          "FinancialStatements.js - Transaction.list() for P&L and balance sheets",
+          "TaxCalculator.js - Transaction.filter() for tax calculations",
+          "PropertyManager.js - Transaction.filter() for manager earnings",
+          "Analytics.js - Transaction.list() for AI-powered insights",
+          "Tenants.js - Transaction.bulkCreate() for rent generation",
+          "LeaseManagement.js - Transaction.bulkCreate() for lease-based rent",
+          "MaintenanceManagement.js - Transaction.create() for maintenance costs",
+          "SalesTransactions.js - Transaction operations for sales context"
+        ],
+        "components": [
+          "TransactionForm.jsx - Transaction.create() and Transaction.update()",
+          "TransactionList.jsx - Display and status updates",
+          "MarkAsPaidModal.jsx - Transaction.update() for payment marking",
+          "RecentTransactions.jsx - Recent transaction display"
+        ]
+      }
+    },
+    "Tenant": {
+      "operations": [
+        "list",
+        "filter",
+        "create",
+        "update",
+        "delete"
+      ],
+      "usedIn": {
+        "pages": [
+          "Tenants.js - Full tenant CRUD and move-out processing",
+          "Dashboard.js - Tenant.list() for occupancy stats",
+          "LeaseManagement.js - Tenant.list() for lease creation",
+          "Calendar.js - Tenant.list() for tenant-related events",
+          "MaintenanceManagement.js - Tenant.list() for request assignments",
+          "Transactions.js - Tenant.list() for transaction filtering",
+          "TenantPortal.js - Tenant.filter() for portal access"
+        ],
+        "components": [
+          "TenantForm.jsx - Tenant.create() and Tenant.update()",
+          "TenantCard.jsx - Tenant display and actions",
+          "TenantViewModal.jsx - Detailed tenant information",
+          "MoveOutForm.jsx - Tenant.update() for status changes"
+        ]
+      }
+    },
+    "Lease": {
+      "operations": [
+        "list",
+        "filter",
+        "create",
+        "update",
+        "delete"
+      ],
+      "usedIn": {
+        "pages": [
+          "LeaseManagement.js - Full lease CRUD and transaction generation",
+          "Dashboard.js - Lease.list() for forecasting",
+          "Tenants.js - Lease.list() for tenant lease status",
+          "Calendar.js - Lease.filter() for lease end date events",
+          "PropertyManager.js - Lease data for manager dashboard"
+        ],
+        "components": [
+          "LeaseForm.jsx - Lease.create() and Lease.update()",
+          "LeaseCard.jsx - Lease display",
+          "LeaseViewModal.jsx - Detailed lease viewing",
+          "LeaseCreationPrompt.jsx - Prompts lease creation"
+        ]
+      }
+    },
+    "SaleProperty": {
+      "operations": [
+        "list",
+        "create",
+        "update",
+        "delete"
+      ],
+      "usedIn": {
+        "pages": [
+          "Properties.js - SaleProperty CRUD for sales listings",
+          "PropertyManager.js - SaleProperty.list() for sales dashboard",
+          "SalesTransactions.js - SaleProperty operations"
+        ],
+        "components": [
+          "PropertySaleForm.jsx - SaleProperty.create() and update()",
+          "PropertySaleCard.jsx - Sales property display",
+          "MarkAsSoldModal.jsx - SaleProperty.update() for finalizing sales"
+        ]
+      }
+    },
+    "PropertyOwner": {
+      "operations": [
+        "list",
+        "create",
+        "update",
+        "delete"
+      ],
+      "usedIn": {
+        "pages": [
+          "Owners.js - Full owner CRUD operations",
+          "Dashboard.js - PropertyOwner.list() for filtering",
+          "Properties.js - PropertyOwner.list() for assignment",
+          "Transactions.js - PropertyOwner.list() for filtering",
+          "Reports.js - PropertyOwner data for reporting"
+        ],
+        "components": [
+          "PropertyOwnerForm.jsx - PropertyOwner.create() and update()",
+          "PropertyOwnerCard.jsx - Owner display",
+          "PropertyOwnerViewModal.jsx - Detailed owner view"
+        ]
+      }
+    },
+    "PropertyManager": {
+      "operations": [
+        "list",
+        "create",
+        "update",
+        "delete"
+      ],
+      "usedIn": {
+        "pages": [
+          "PropertyManagers.js - Full manager CRUD",
+          "Properties.js - PropertyManager.list() for assignment",
+          "Dashboard.js - Manager data for commission tracking"
+        ],
+        "components": [
+          "PropertyManagerForm.jsx - PropertyManager.create() and update()",
+          "PropertyManagerCard.jsx - Manager display",
+          "PropertyManagerViewModal.jsx - Detailed manager view"
+        ]
+      }
+    },
+    "SalesManager": {
+      "operations": [
+        "list",
+        "create",
+        "update",
+        "delete"
+      ],
+      "usedIn": {
+        "pages": [
+          "PropertyManagers.js - SalesManager CRUD",
+          "Properties.js - SalesManager.list() for sales assignments"
+        ],
+        "components": [
+          "SalesManagerForm.jsx - SalesManager.create() and update()",
+          "SalesManagerCard.jsx - Sales manager display",
+          "SalesManagerViewModal.jsx - Detailed view"
+        ]
+      }
+    },
+    "MaintenanceRequest": {
+      "operations": [
+        "list",
+        "filter",
+        "create",
+        "update",
+        "delete"
+      ],
+      "usedIn": {
+        "pages": [
+          "MaintenanceManagement.js - Full maintenance request CRUD",
+          "Dashboard.js - MaintenanceRequest.list() for outstanding items",
+          "TenantPortal.js - MaintenanceRequest operations for tenant submissions",
+          "Vendors.js - MaintenanceRequest.list() for vendor workload"
+        ],
+        "components": [
+          "MaintenanceRequestForm.jsx - Request creation",
+          "MaintenanceRequestCard.jsx - Request display",
+          "CompleteMaintenanceRequestModal.jsx - Request completion"
+        ]
+      }
+    },
+    "ManagementFee": {
+      "operations": [
+        "list",
+        "create",
+        "update",
+        "delete"
+      ],
+      "usedIn": {
+        "pages": [
+          "Dashboard.js - ManagementFee.list() for earnings calculations",
+          "Properties.js - ManagementFee operations for commission setup",
+          "PropertyManager.js - Fee tracking"
+        ],
+        "components": [
+          "CommissionSetupModal.jsx - ManagementFee.create() and update()",
+          "PropertyForm.jsx - Fee assignment during property creation"
+        ]
+      }
+    },
+    "Building": {
+      "operations": [
+        "list",
+        "create",
+        "update",
+        "delete"
+      ],
+      "usedIn": {
+        "pages": [
+          "Buildings.js - Full building CRUD and property assignments",
+          "Properties.js - Building.list() for property grouping"
+        ],
+        "components": [
+          "BuildingForm.jsx - Building.create() and update()",
+          "BuildingCard.jsx - Building display",
+          "BuildingPropertiesModal.jsx - Building property viewing"
+        ]
+      }
+    },
+    "ImportantDate": {
+      "operations": [
+        "list",
+        "filter",
+        "create",
+        "update",
+        "delete",
+        "bulkCreate"
+      ],
+      "usedIn": {
+        "pages": [
+          "Calendar.js - Full event CRUD and calendar sync",
+          "Dashboard.js - ImportantDate.filter() for upcoming events"
+        ],
+        "components": [
+          "CalendarSyncModal.jsx - Event synchronization with external calendars"
+        ]
+      }
+    },
+    "PropertyShare": {
+      "operations": [
+        "list",
+        "create",
+        "update",
+        "delete"
+      ],
+      "usedIn": {
+        "pages": [
+          "Properties.js - PropertyShare.create() for sharing",
+          "Dashboard.js - PropertyShare.list() for shared property access",
+          "Reports.js - PropertyShare.list() for shared data",
+          "Transactions.js - PropertyShare.list() for access control",
+          "Calendar.js - PropertyShare.list() for shared property events"
+        ],
+        "components": [
+          "SharePropertyDialog.jsx - PropertyShare.create()",
+          "SharedByMe.jsx - PropertyShare.list() and update()",
+          "SharedToMe.jsx - PropertyShare.update() for accepting/declining"
+        ]
+      }
+    },
+    "Message": {
+      "operations": [
+        "list",
+        "filter",
+        "create",
+        "update"
+      ],
+      "usedIn": {
+        "pages": [
+          "Messages.js - Full message CRUD",
+          "Layout.js - Message.filter() for unread count"
+        ],
+        "components": [
+          "QuickMessaging (in Layout.jsx) - Message.create()"
+        ]
+      }
+    },
+    "User": {
+      "operations": [
+        "me",
+        "updateMe",
+        "login",
+        "logout",
+        "list"
+      ],
+      "usedIn": {
+        "pages": [
+          "ALL PAGES - User.me() for authentication",
+          "AccountSettings.js - User.updateMe() for profile updates",
+          "SuperAdminDashboard.js - User.list() for admin view",
+          "Layout.js - User.me(), User.login(), User.logout()"
+        ],
+        "components": [
+          "Layout.jsx - User authentication and navigation"
+        ]
+      }
+    }
+  },
+  "integrationUsage": {
+    "Core.InvokeLLM": {
+      "description": "AI-powered data analysis and content generation",
+      "usedIn": {
+        "pages": [
+          "Analytics.js - InvokeLLM() for generating chart configurations based on user prompts",
+          "LeaseTemplateUpload.js - InvokeLLM() for analyzing PDF lease structures"
+        ],
+        "examples": [
+          {
+            "file": "Analytics.js",
+            "line": 133,
+            "code": "await InvokeLLM({ prompt: `${context}\\n\\nUser prompt: \"${prompt}\"`, response_json_schema: {...} })"
+          }
+        ]
+      }
+    },
+    "Core.SendEmail": {
+      "description": "Send email notifications to users",
+      "usedIn": {
+        "pages": [],
+        "potentialUse": "Can be used for tenant notifications, rent reminders, maintenance updates"
+      }
+    },
+    "Core.UploadFile": {
+      "description": "Upload files to public storage",
+      "usedIn": {
+        "components": [
+          "PropertyForm.jsx - Image uploads for properties",
+          "TenantForm.jsx - Document uploads (ID, contracts)",
+          "MoveOutForm.jsx - Inspection photos",
+          "BuildingForm.jsx - Building images",
+          "LeaseForm.jsx - Lease document attachments",
+          "MaintenanceRequestForm.jsx - Issue photos",
+          "VendorForm.jsx - Vendor documents"
+        ]
+      }
+    },
+    "Core.UploadPrivateFile": {
+      "description": "Upload files to private storage (requires signed URLs)",
+      "usedIn": {
+        "components": [
+          "LeaseGenerationForm.jsx - Secure lease document storage"
+        ]
+      }
+    },
+    "Core.CreateFileSignedUrl": {
+      "description": "Generate temporary access URLs for private files",
+      "usedIn": {
+        "components": [
+          "LeaseDocumentViewer.jsx - Secure document viewing"
+        ]
+      }
+    },
+    "Core.ExtractDataFromUploadedFile": {
+      "description": "Extract structured data from uploaded CSV/PDF/images",
+      "usedIn": {
+        "pages": [
+          "DataUpload.js - ExtractDataFromUploadedFile() for bulk property/tenant import"
+        ],
+        "components": [
+          "DataReviewModal.jsx - Data extraction and review"
+        ]
+      }
+    },
+    "Core.GenerateImage": {
+      "description": "AI image generation",
+      "usedIn": {
+        "pages": [],
+        "potentialUse": "Can be used for generating property marketing images"
+      }
+    }
+  },
+  "customFunctionUsage": {
+    "googleCalendarAuth": {
+      "description": "Google Calendar OAuth authentication",
+      "endpoint": "/api/functions/googleCalendarAuth",
+      "usedIn": {
+        "components": [
+          "CalendarSyncModal.jsx - Initiates Google OAuth flow"
+        ]
+      }
+    },
+    "outlookCalendarAuth": {
+      "description": "Outlook Calendar OAuth authentication",
+      "endpoint": "/api/functions/outlookCalendarAuth",
+      "usedIn": {
+        "components": [
+          "CalendarSyncModal.jsx - Initiates Outlook OAuth flow"
+        ]
+      }
+    },
+    "canvaAuth": {
+      "description": "Canva OAuth for document generation",
+      "endpoint": "/api/functions/canvaAuth",
+      "usedIn": {
+        "components": [
+          "CanvaLeaseGenerator.jsx - Initiates Canva OAuth and document generation"
+        ]
+      }
+    },
+    "createEmployeeAccount": {
+      "description": "Creates employee accounts with credentials",
+      "endpoint": "/api/functions/createEmployeeAccount",
+      "usedIn": {
+        "pages": [
+          "EmployeeManagement.js - Creating new employee accounts"
+        ]
+      }
+    },
+    "resetEmployeePassword": {
+      "description": "Resets employee passwords",
+      "endpoint": "/api/functions/resetEmployeePassword",
+      "usedIn": {
+        "pages": [
+          "EmployeeManagement.js - Password reset functionality"
+        ]
+      }
+    },
+    "employeeLogin": {
+      "description": "Employee authentication",
+      "endpoint": "/api/functions/employeeLogin",
+      "usedIn": {
+        "pages": [
+          "EmployeeLogin.js - Employee login form"
+        ]
+      }
+    },
+    "inviteTenant": {
+      "description": "Send tenant portal invitations",
+      "endpoint": "/api/functions/inviteTenant",
+      "usedIn": {
+        "pages": [
+          "TenantAccounts.js - Tenant portal setup"
+        ]
+      }
+    },
+    "resetTenantPassword": {
+      "description": "Reset tenant portal passwords",
+      "endpoint": "/api/functions/resetTenantPassword",
+      "usedIn": {
+        "pages": [
+          "TenantAccounts.js - Password reset for tenants"
+        ]
+      }
+    },
+    "acceptPropertyShare": {
+      "description": "Accept property sharing and create copies",
+      "endpoint": "/api/functions/acceptPropertyShare",
+      "usedIn": {
+        "components": [
+          "SharedToMe.jsx - Accept share invitations"
+        ]
+      }
+    },
+    "supabaseUserSync": {
+      "description": "Sync users with Supabase database",
+      "endpoint": "/api/functions/supabaseUserSync",
+      "usedIn": {
+        "pages": [
+          "SupabaseSync.js - Manual user synchronization"
+        ],
+        "components": [
+          "SupabaseUserSync.jsx - Sync interface"
+        ]
+      }
+    },
+    "createDataBackup": {
+      "description": "Create comprehensive data backups",
+      "endpoint": "/api/functions/createDataBackup",
+      "usedIn": {
+        "pages": [
+          "DataBackup.js - Backup creation and management"
+        ]
+      }
+    }
+  },
+  "commonPatterns": {
+    "dataLoading": {
+      "pattern": "useEffect + async loadData function",
+      "example": "useEffect(() => {\n  const loadData = async () => {\n    const user = await User.me();\n    const properties = await Property.list('-created_date');\n    const transactions = await Transaction.filter({ property_id: propertyId });\n  };\n  loadData();\n}, []);"
+    },
+    "parallelFetching": {
+      "pattern": "Promise.all for multiple entity fetches",
+      "example": "const [properties, transactions, tenants] = await Promise.all([\n  Property.list(),\n  Transaction.list(),\n  Tenant.list()\n]);"
+    },
+    "userFiltering": {
+      "pattern": "Filter data by current user",
+      "example": "const user = await User.me();\nconst userProperties = allProperties.filter(p => p.created_by_user === user.email);"
+    },
+    "sharedDataAccess": {
+      "pattern": "Include shared properties in user data",
+      "example": "const ownProperties = properties.filter(p => p.created_by_user === userEmail);\nconst acceptedShares = shares.filter(s => s.shared_with_email === userEmail && s.status === 'accepted');\nconst sharedPropertyIds = acceptedShares.map(s => s.property_id);\nconst sharedProperties = properties.filter(p => sharedPropertyIds.includes(p.id));\nconst allAccessible = [...ownProperties, ...sharedProperties];"
+    },
+    "transactionGeneration": {
+      "pattern": "Bulk create transactions from leases",
+      "example": "const transactionsToCreate = [];\n// ... build transaction array\nawait Transaction.bulkCreate(transactionsToCreate);"
+    },
+    "cascadeDelete": {
+      "pattern": "Delete related records before main entity",
+      "example": "const relatedTransactions = await Transaction.filter({ source_lease_id: leaseId });\nfor (const tx of relatedTransactions) {\n  await Transaction.delete(tx.id);\n}\nawait Lease.delete(leaseId);"
+    }
+  },
+  "dataFlow": {
+    "propertyManagement": {
+      "flow": "Property → Owner/Manager → Tenant → Lease → Transactions",
+      "steps": [
+        "1. Create PropertyOwner",
+        "2. Create Property (linked to owner)",
+        "3. Create Tenant (linked to property)",
+        "4. Create Lease (linked to property + tenant)",
+        "5. Generate Transactions (from lease terms)",
+        "6. Track payments and expenses"
+      ]
+    },
+    "salesFlow": {
+      "flow": "SaleProperty → SalesManager → SaleOffer → Transaction (sale)",
+      "steps": [
+        "1. Create SaleProperty",
+        "2. Assign SalesManager via SalesAssignment",
+        "3. Receive SaleOffer from buyers",
+        "4. Accept offer and mark as sold",
+        "5. Create sale Transaction",
+        "6. Archive or convert to rental"
+      ]
+    },
+    "maintenanceFlow": {
+      "flow": "Property → MaintenanceRequest → Vendor → Transaction (expense)",
+      "steps": [
+        "1. Tenant or Manager creates MaintenanceRequest",
+        "2. Assign Vendor to request",
+        "3. Update request status to in_progress",
+        "4. Complete request with actual cost",
+        "5. Create expense Transaction",
+        "6. Track in financial reports"
+      ]
+    },
+    "sharingFlow": {
+      "flow": "Property → PropertyShare → Shared Access",
+      "steps": [
+        "1. Create PropertyShare with recipient email",
+        "2. Recipient accepts share",
+        "3. System creates property copy or grants access",
+        "4. Shared user can view/edit based on permissions",
+        "5. Transactions visibility controlled by share settings"
+      ]
+    }
+  },
+  "queryPatterns": {
+    "userSpecificData": {
+      "pattern": "Filter by created_by_user",
+      "entities": [
+        "Property",
+        "Transaction",
+        "Tenant",
+        "Lease",
+        "PropertyOwner",
+        "Building"
+      ],
+      "example": "Property.filter({ created_by_user: user.email })"
+    },
+    "statusFiltering": {
+      "pattern": "Filter by status field",
+      "entities": [
+        "Transaction",
+        "Tenant",
+        "MaintenanceRequest",
+        "Lease",
+        "SaleProperty"
+      ],
+      "example": "Transaction.filter({ status: 'completed' })"
+    },
+    "dateRangeFiltering": {
+      "pattern": "Client-side filtering by date range after fetching",
+      "entities": [
+        "Transaction",
+        "ImportantDate"
+      ],
+      "example": "transactions.filter(t => new Date(t.date) >= startDate && new Date(t.date) <= endDate)"
+    },
+    "relationshipFiltering": {
+      "pattern": "Filter by foreign key relationships",
+      "entities": [
+        "Transaction",
+        "Tenant",
+        "Lease"
+      ],
+      "example": "Transaction.filter({ property_id: propertyId })"
+    }
+  },
+  "optimizationTips": {
+    "1": "Use Promise.all() for parallel entity fetching to reduce load time",
+    "2": "Filter data client-side when possible to reduce API calls",
+    "3": "Use bulkCreate() instead of multiple create() calls for batch operations",
+    "4": "Cache user-specific data in component state to avoid repeated fetches",
+    "5": "Implement pagination for large datasets (limit parameter)",
+    "6": "Use filter() with specific criteria instead of list() when possible",
+    "7": "Delete related records (transactions) before deleting parent entities (leases)"
+  }
+}

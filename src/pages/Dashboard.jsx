@@ -96,6 +96,16 @@ export default function Dashboard() {
 
   useEffect(() => {
     loadDashboardData();
+    
+    // Reload data when page becomes visible (e.g., switching tabs)
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        loadDashboardData();
+      }
+    };
+    
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
   }, []);
 
   useEffect(() => {

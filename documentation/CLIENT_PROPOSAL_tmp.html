@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>CLIENT_PROPOSAL.md</title>
+<meta http-equiv="Content-type" content="text/html;charset=UTF-8">
+
+<style>
+/* https://github.com/microsoft/vscode/blob/master/extensions/markdown-language-features/media/markdown.css */
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+body {
+	font-family: var(--vscode-markdown-font-family, -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif);
+	font-size: var(--vscode-markdown-font-size, 14px);
+	padding: 0 26px;
+	line-height: var(--vscode-markdown-line-height, 22px);
+	word-wrap: break-word;
+}
+
+#code-csp-warning {
+	position: fixed;
+	top: 0;
+	right: 0;
+	color: white;
+	margin: 16px;
+	text-align: center;
+	font-size: 12px;
+	font-family: sans-serif;
+	background-color:#444444;
+	cursor: pointer;
+	padding: 6px;
+	box-shadow: 1px 1px 1px rgba(0,0,0,.25);
+}
+
+#code-csp-warning:hover {
+	text-decoration: none;
+	background-color:#007acc;
+	box-shadow: 2px 2px 2px rgba(0,0,0,.25);
+}
+
+body.scrollBeyondLastLine {
+	margin-bottom: calc(100vh - 22px);
+}
+
+body.showEditorSelection .code-line {
+	position: relative;
+}
+
+body.showEditorSelection .code-active-line:before,
+body.showEditorSelection .code-line:hover:before {
+	content: "";
+	display: block;
+	position: absolute;
+	top: 0;
+	left: -12px;
+	height: 100%;
+}
+
+body.showEditorSelection li.code-active-line:before,
+body.showEditorSelection li.code-line:hover:before {
+	left: -30px;
+}
+
+.vscode-light.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.15);
+}
+
+.vscode-light.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.40);
+}
+
+.vscode-light.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-dark.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.4);
+}
+
+.vscode-dark.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.60);
+}
+
+.vscode-dark.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-high-contrast.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 160, 0, 0.7);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 160, 0, 1);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+img {
+	max-width: 100%;
+	max-height: 100%;
+}
+
+a {
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+a:focus,
+input:focus,
+select:focus,
+textarea:focus {
+	outline: 1px solid -webkit-focus-ring-color;
+	outline-offset: -1px;
+}
+
+hr {
+	border: 0;
+	height: 2px;
+	border-bottom: 2px solid;
+}
+
+h1 {
+	padding-bottom: 0.3em;
+	line-height: 1.2;
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+}
+
+h1, h2, h3 {
+	font-weight: normal;
+}
+
+table {
+	border-collapse: collapse;
+}
+
+table > thead > tr > th {
+	text-align: left;
+	border-bottom: 1px solid;
+}
+
+table > thead > tr > th,
+table > thead > tr > td,
+table > tbody > tr > th,
+table > tbody > tr > td {
+	padding: 5px 10px;
+}
+
+table > tbody > tr + tr > td {
+	border-top: 1px solid;
+}
+
+blockquote {
+	margin: 0 7px 0 5px;
+	padding: 0 16px 0 10px;
+	border-left-width: 5px;
+	border-left-style: solid;
+}
+
+code {
+	font-family: Menlo, Monaco, Consolas, "Droid Sans Mono", "Courier New", monospace, "Droid Sans Fallback";
+	font-size: 1em;
+	line-height: 1.357em;
+}
+
+body.wordWrap pre {
+	white-space: pre-wrap;
+}
+
+pre:not(.hljs),
+pre.hljs code > div {
+	padding: 16px;
+	border-radius: 3px;
+	overflow: auto;
+}
+
+pre code {
+	color: var(--vscode-editor-foreground);
+	tab-size: 4;
+}
+
+/** Theming */
+
+.vscode-light pre {
+	background-color: rgba(220, 220, 220, 0.4);
+}
+
+.vscode-dark pre {
+	background-color: rgba(10, 10, 10, 0.4);
+}
+
+.vscode-high-contrast pre {
+	background-color: rgb(0, 0, 0);
+}
+
+.vscode-high-contrast h1 {
+	border-color: rgb(0, 0, 0);
+}
+
+.vscode-light table > thead > tr > th {
+	border-color: rgba(0, 0, 0, 0.69);
+}
+
+.vscode-dark table > thead > tr > th {
+	border-color: rgba(255, 255, 255, 0.69);
+}
+
+.vscode-light h1,
+.vscode-light hr,
+.vscode-light table > tbody > tr + tr > td {
+	border-color: rgba(0, 0, 0, 0.18);
+}
+
+.vscode-dark h1,
+.vscode-dark hr,
+.vscode-dark table > tbody > tr + tr > td {
+	border-color: rgba(255, 255, 255, 0.18);
+}
+
+</style>
+
+<style>
+/* Tomorrow Theme */
+/* http://jmblog.github.com/color-themes-for-google-code-highlightjs */
+/* Original theme - https://github.com/chriskempson/tomorrow-theme */
+
+/* Tomorrow Comment */
+.hljs-comment,
+.hljs-quote {
+	color: #8e908c;
+}
+
+/* Tomorrow Red */
+.hljs-variable,
+.hljs-template-variable,
+.hljs-tag,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class,
+.hljs-regexp,
+.hljs-deletion {
+	color: #c82829;
+}
+
+/* Tomorrow Orange */
+.hljs-number,
+.hljs-built_in,
+.hljs-builtin-name,
+.hljs-literal,
+.hljs-type,
+.hljs-params,
+.hljs-meta,
+.hljs-link {
+	color: #f5871f;
+}
+
+/* Tomorrow Yellow */
+.hljs-attribute {
+	color: #eab700;
+}
+
+/* Tomorrow Green */
+.hljs-string,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-addition {
+	color: #718c00;
+}
+
+/* Tomorrow Blue */
+.hljs-title,
+.hljs-section {
+	color: #4271ae;
+}
+
+/* Tomorrow Purple */
+.hljs-keyword,
+.hljs-selector-tag {
+	color: #8959a8;
+}
+
+.hljs {
+	display: block;
+	overflow-x: auto;
+	color: #4d4d4c;
+	padding: 0.5em;
+}
+
+.hljs-emphasis {
+	font-style: italic;
+}
+
+.hljs-strong {
+	font-weight: bold;
+}
+</style>
+
+<style>
+/*
+ * Markdown PDF CSS
+ */
+
+ body {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif, "Meiryo";
+	padding: 0 12px;
+}
+
+pre {
+	background-color: #f8f8f8;
+	border: 1px solid #cccccc;
+	border-radius: 3px;
+	overflow-x: auto;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+}
+
+pre:not(.hljs) {
+	padding: 23px;
+	line-height: 19px;
+}
+
+blockquote {
+	background: rgba(127, 127, 127, 0.1);
+	border-color: rgba(0, 122, 204, 0.5);
+}
+
+.emoji {
+	height: 1.4em;
+}
+
+code {
+	font-size: 14px;
+	line-height: 19px;
+}
+
+/* for inline code */
+:not(pre):not(.hljs) > code {
+	color: #C9AE75; /* Change the old color so it seems less like an error */
+	font-size: inherit;
+}
+
+/* Page Break : use <div class="page"/> to insert page break
+-------------------------------------------------------- */
+.page {
+	page-break-after: always;
+}
+
+</style>
+
+<script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: document.body.classList.contains('vscode-dark') || document.body.classList.contains('vscode-high-contrast')
+          ? 'dark'
+          : 'default'
+    });
+  </script>
+<h1 id="acreonix-system-enhancement-proposal">Acreonix System Enhancement Proposal</h1>
+<p><strong>Prepared for:</strong> Acreonix Client<br>
+<strong>Date:</strong> October 21, 2025<br>
+<strong>Valid Until:</strong> November 21, 2025</p>
+<hr>
+<h2 id="overview">Overview</h2>
+<p>We propose a <strong>3-week accelerated project</strong> to modernize your property management system and implement key feature enhancements that will streamline your operations and eliminate duplicate data entry.</p>
+<hr>
+<h2 id="what-were-delivering">What We're Delivering</h2>
+<h3 id="1-backend-modernization">1. Backend Modernization</h3>
+<p><strong>Replace Base44 with Custom Node.js + PostgreSQL Backend</strong></p>
+<p><strong>Why This Matters:</strong></p>
+<ul>
+<li>✅ <strong>Full control</strong> over your data and features</li>
+<li>✅ <strong>No vendor lock-in</strong> - you own the infrastructure</li>
+<li>✅ <strong>Lower monthly costs</strong> (estimated 40-60% reduction)</li>
+<li>✅ <strong>Faster performance</strong> with optimized database queries</li>
+<li>✅ <strong>Better security</strong> with industry-standard practices</li>
+<li>✅ <strong>Easier integrations</strong> with third-party services</li>
+</ul>
+<p><strong>What You Get:</strong></p>
+<ul>
+<li>Modern, scalable Node.js API</li>
+<li>PostgreSQL database with multi-tenant security</li>
+<li>Seamless migration of all existing data</li>
+<li>Zero downtime during transition</li>
+<li>All current features maintained and improved</li>
+</ul>
+<hr>
+<h3 id="2-new-feature-enhancements">2. New Feature Enhancements</h3>
+<h4 id="feature-a-unified-contacts-system-%E2%9C%A8">Feature A: Unified Contacts System ✨</h4>
+<p><strong>Problem Solved:</strong> Stop entering the same person twice when they're both a property owner AND a tenant.</p>
+<p><strong>What's New:</strong></p>
+<ul>
+<li>Single &quot;Contacts&quot; page replaces separate Owner and Tenant pages</li>
+<li>One person profile with role selection:
+<ul>
+<li>👤 Owner only</li>
+<li>🏠 Tenant/Renter only</li>
+<li>🔄 Both (owns some properties, rents others)</li>
+</ul>
+</li>
+<li>Eliminate duplicate contact information</li>
+<li>Cleaner navigation and faster workflows</li>
+</ul>
+<p><strong>Time Saved:</strong> ~30% reduction in data entry time for contacts</p>
+<hr>
+<h4 id="feature-b-unified-agents-system-%F0%9F%A4%9D">Feature B: Unified Agents System 🤝</h4>
+<p><strong>Problem Solved:</strong> Agents who handle both rentals and sales no longer need two separate profiles.</p>
+<p><strong>What's New:</strong></p>
+<ul>
+<li>Single &quot;Agents&quot; page replaces Property Managers and Sales Managers</li>
+<li>Agent type selection:
+<ul>
+<li>🏢 Rental agent only</li>
+<li>💰 Sales agent only</li>
+<li>🌟 Both (handles rentals and sales)</li>
+</ul>
+</li>
+<li>Commission tracking per role</li>
+<li>Simplified property assignments</li>
+<li>Better reporting across all agent activities</li>
+</ul>
+<p><strong>Time Saved:</strong> ~25% faster agent management and commission calculations</p>
+<hr>
+<h4 id="feature-c-social-media-integration-%F0%9F%93%B1">Feature C: Social Media Integration 📱</h4>
+<p><strong>Problem Solved:</strong> Quick sharing and social connectivity for your properties.</p>
+<p><strong>What's New:</strong></p>
+<ul>
+<li>Social media footer with quick links to:
+<ul>
+<li>Facebook</li>
+<li>Twitter (X)</li>
+<li>LinkedIn</li>
+<li>WhatsApp</li>
+<li>Instagram</li>
+</ul>
+</li>
+<li>Share property listings directly to social platforms</li>
+<li>Optional social profiles on contact cards</li>
+</ul>
+<p><strong>Business Impact:</strong> Increased property visibility and faster tenant/buyer acquisition</p>
+<hr>
+<h4 id="feature-d-vendors-already-optimized-%E2%9C%85">Feature D: Vendors (Already Optimized) ✅</h4>
+<p>Your current Vendors page already follows the unified best practice—no changes needed here!</p>
+<hr>
+<h2 id="project-timeline">Project Timeline</h2>
+<h3 id="3-week-accelerated-schedule">3-Week Accelerated Schedule</h3>
+<h4 id="week-1-foundation--core-backend"><strong>Week 1: Foundation &amp; Core Backend</strong></h4>
+<p><strong>Days 1-3:</strong></p>
+<ul>
+<li>Set up new Node.js backend infrastructure</li>
+<li>Create PostgreSQL database with security</li>
+<li>Implement authentication system</li>
+</ul>
+<p><strong>Days 4-7:</strong></p>
+<ul>
+<li>Build unified Contacts and Agents data models</li>
+<li>Create core API endpoints</li>
+<li>Start data migration preparation</li>
+</ul>
+<p><strong>Milestone:</strong> Backend foundation ready for testing</p>
+<hr>
+<h4 id="week-2-data-migration--frontend-updates"><strong>Week 2: Data Migration &amp; Frontend Updates</strong></h4>
+<p><strong>Days 8-10:</strong></p>
+<ul>
+<li>Migrate all Base44 data to new PostgreSQL database</li>
+<li>Data validation and integrity checks</li>
+<li>Parallel testing (old vs new system)</li>
+</ul>
+<p><strong>Days 11-14:</strong></p>
+<ul>
+<li>Build new Contacts page (unified owners + tenants)</li>
+<li>Build new Agents page (unified managers)</li>
+<li>Add social media footer and sharing features</li>
+<li>Update navigation menus</li>
+</ul>
+<p><strong>Milestone:</strong> All new features built and tested</p>
+<hr>
+<h4 id="week-3-testing-deployment--go-live"><strong>Week 3: Testing, Deployment &amp; Go-Live</strong></h4>
+<p><strong>Days 15-17:</strong></p>
+<ul>
+<li>Comprehensive testing (functionality, performance, security)</li>
+<li>User acceptance testing with your team</li>
+<li>Bug fixes and refinements</li>
+</ul>
+<p><strong>Days 18-19:</strong></p>
+<ul>
+<li>Production deployment (with zero downtime)</li>
+<li>Final data sync from Base44</li>
+<li>Switch to new backend</li>
+</ul>
+<p><strong>Days 20-21:</strong></p>
+<ul>
+<li>Monitor system stability</li>
+<li>Support team training</li>
+<li>Post-launch optimizations</li>
+</ul>
+<p><strong>Milestone:</strong> Live on new system with all features active ✅</p>
+<hr>
+<h2 id="investment">Investment</h2>
+<h3 id="backend-modernization">Backend Modernization</h3>
+<p><strong>Base44 Migration to Node.js + PostgreSQL</strong></p>
+<ul>
+<li>Complete backend replacement</li>
+<li>Data migration (all entities)</li>
+<li>Zero downtime deployment</li>
+<li>2 weeks post-launch support</li>
+</ul>
+<p><strong>Price: $1,000</strong></p>
+<hr>
+<h3 id="new-feature-enhancements">New Feature Enhancements</h3>
+<p><strong>Unified Contacts + Unified Agents + Social Integration</strong></p>
+<ul>
+<li>New Contacts page (owners + tenants combined)</li>
+<li>New Agents page (property + sales managers combined)</li>
+<li>Social media integration</li>
+<li>Updated navigation and workflows</li>
+</ul>
+<p><strong>Price: $250</strong></p>
+<hr>
+<h3 id="total-investment-1250"><strong>Total Investment: $1,250</strong></h3>
+<h2 id="whats-included">What's Included</h2>
+<p>✅ <strong>Full Backend Migration</strong></p>
+<ul>
+<li>Node.js + PostgreSQL infrastructure</li>
+<li>Authentication &amp; security</li>
+<li>All existing features preserved</li>
+<li>Data migration from Base44</li>
+</ul>
+<p>✅ <strong>3 Major Feature Enhancements</strong></p>
+<ul>
+<li>Unified Contacts system</li>
+<li>Unified Agents system</li>
+<li>Social media integration</li>
+</ul>
+<p>✅ <strong>Quality Assurance</strong></p>
+<ul>
+<li>Comprehensive testing</li>
+<li>Performance optimization</li>
+<li>Security audit</li>
+</ul>
+<p>✅ <strong>Support &amp; Training</strong></p>
+<ul>
+<li>2 weeks post-launch support</li>
+<li>Team training session</li>
+<li>Documentation for all new features</li>
+</ul>
+<p>✅ <strong>Zero Downtime</strong></p>
+<ul>
+<li>Seamless transition</li>
+<li>No business interruption</li>
+<li>Rollback plan if needed</li>
+</ul>
+<hr>
+<h2 id="success-metrics">Success Metrics</h2>
+<p>We'll measure success by:</p>
+<ul>
+<li>✅ <strong>100% data migrated</strong> with zero loss</li>
+<li>✅ <strong>Zero downtime</strong> during transition</li>
+<li>✅ <strong>2x faster</strong> page load times</li>
+<li>✅ <strong>30-40% reduction</strong> in data entry time</li>
+<li>✅ <strong>User satisfaction</strong> increase (we'll survey your team)</li>
+</ul>
+
+</body>
+</html>

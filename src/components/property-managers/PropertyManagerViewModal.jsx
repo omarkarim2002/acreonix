@@ -324,7 +324,7 @@ export default function PropertyManagerViewModal({
                                     </div>
                                     <div>
                                         <p className="text-sm text-slate-600">Created</p>
-                                        <p className="font-medium">{format(new Date(manager.created_date), 'MMM d, yyyy')}</p>
+                                        <p className="font-medium">{format(new Date(manager.created_at), 'MMM d, yyyy')}</p>
                                     </div>
                                 </div>
                                 
