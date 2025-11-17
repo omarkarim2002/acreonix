@@ -44,7 +44,7 @@ export default async function tenantRoutes(fastify, options) {
             },
             leases: {
               where: { status: 'active' },
-              select: { id: true, rent_amount: true, lease_start: true, lease_end: true },
+              select: { id: true, rent_amount: true, lease_start_date: true, lease_end_date: true },
             },
           },
           orderBy: { created_at: 'desc' },
@@ -140,12 +140,32 @@ export default async function tenantRoutes(fastify, options) {
     handler: async (request, reply) => {
       const data = request.body;
 
+      // Convert date strings to ISO DateTime if provided
+      const tenantData = {
+        ...data,
+        created_by_user: request.user.email,
+        created_by: request.user.email,
+      };
+
+      // Convert lease dates if provided
+      if (tenantData.lease_start) {
+        tenantData.lease_start = new Date(tenantData.lease_start).toISOString();
+      }
+      if (tenantData.lease_end) {
+        tenantData.lease_end = new Date(tenantData.lease_end).toISOString();
+      }
+
+      // Filter out empty string values for optional fields
+      if (tenantData.property_id === '') delete tenantData.property_id;
+      if (tenantData.emergency_contact === '') tenantData.emergency_contact = null;
+      if (tenantData.occupation === '') tenantData.occupation = null;
+      if (tenantData.notes === '') tenantData.notes = null;
+
+      // Remove invalid fields that don't exist in schema
+      delete tenantData.currency; // Use security_deposit_currency instead
+
       const tenant = await fastify.prisma.tenant.create({
-        data: {
-          ...data,
-          created_by_user: request.user.email,
-          created_by: request.user.email,
-        },
+        data: tenantData,
       });
 
       return reply.code(201).send(tenant);
@@ -203,9 +223,28 @@ export default async function tenantRoutes(fastify, options) {
         return reply.code(403).send({ error: 'Access denied' });
       }
 
+      // Convert date strings to ISO DateTime if provided
+      const updateData = { ...data };
+      if (updateData.lease_start) {
+        updateData.lease_start = new Date(updateData.lease_start).toISOString();
+      }
+      if (updateData.lease_end) {
+        updateData.lease_end = new Date(updateData.lease_end).toISOString();
+      }
+
+      // Remove fields that shouldn't be updated
+      delete updateData.property;
+      delete updateData.leases;
+      delete updateData.transactions;
+      delete updateData.created_at;
+      delete updateData.updated_at;
+      delete updateData.created_by;
+      delete updateData.created_by_user;
+      delete updateData.id;
+
       const tenant = await fastify.prisma.tenant.update({
         where: { id },
-        data,
+        data: updateData,
       });
 
       return tenant;

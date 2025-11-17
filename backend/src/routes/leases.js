@@ -40,7 +40,7 @@ export default async function leaseRoutes(fastify, options) {
               select: { id: true, name: true, email: true, phone: true },
             },
             documents: {
-              select: { id: true, document_type: true, file_url: true },
+              select: { id: true, file_name: true, file_url: true },
             },
           },
           orderBy: { created_at: 'desc' },
@@ -132,12 +132,28 @@ export default async function leaseRoutes(fastify, options) {
     handler: async (request, reply) => {
       const data = request.body;
 
+      // Convert date strings to ISO DateTime if provided
+      const leaseData = {
+        ...data,
+        created_by_user: request.user.email,
+        created_by: request.user.email,
+      };
+
+      // Convert lease dates
+      if (leaseData.lease_start_date) {
+        leaseData.lease_start_date = new Date(leaseData.lease_start_date).toISOString();
+      }
+      if (leaseData.lease_end_date) {
+        leaseData.lease_end_date = new Date(leaseData.lease_end_date).toISOString();
+      }
+
+      // Filter out empty string values
+      if (leaseData.property_id === '') delete leaseData.property_id;
+      if (leaseData.tenant_id === '') delete leaseData.tenant_id;
+      if (leaseData.lease_terms === '') leaseData.lease_terms = null;
+
       const lease = await fastify.prisma.lease.create({
-        data: {
-          ...data,
-          created_by_user: request.user.email,
-          created_by: request.user.email,
-        },
+        data: leaseData,
       });
 
       return reply.code(201).send(lease);
@@ -192,9 +208,29 @@ export default async function leaseRoutes(fastify, options) {
         return reply.code(403).send({ error: 'Access denied' });
       }
 
+      // Convert date strings to ISO DateTime if provided
+      const updateData = { ...data };
+      if (updateData.lease_start_date) {
+        updateData.lease_start_date = new Date(updateData.lease_start_date).toISOString();
+      }
+      if (updateData.lease_end_date) {
+        updateData.lease_end_date = new Date(updateData.lease_end_date).toISOString();
+      }
+
+      // Remove relational and read-only fields
+      delete updateData.property;
+      delete updateData.tenant;
+      delete updateData.documents;
+      delete updateData.transactions;
+      delete updateData.created_at;
+      delete updateData.updated_at;
+      delete updateData.created_by;
+      delete updateData.created_by_user;
+      delete updateData.id;
+
       const lease = await fastify.prisma.lease.update({
         where: { id },
-        data,
+        data: updateData,
       });
 
       return lease;

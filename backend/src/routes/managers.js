@@ -38,7 +38,7 @@ export default async function managerRoutes(fastify, options) {
           take: limit,
           include: {
             company: {
-              select: { id: true, name: true },
+              select: { id: true, company_name: true },
             },
             properties: {
               select: { id: true, name: true, address: true, status: true },
@@ -128,14 +128,21 @@ export default async function managerRoutes(fastify, options) {
       },
     },
     handler: async (request, reply) => {
-      const data = request.body;
+      const { company_id, ...data } = request.body;
+
+      // Only include company_id if it's a valid non-empty string
+      const managerData = {
+        ...data,
+        created_by_user: request.user.email,
+        created_by: request.user.email,
+      };
+
+      if (company_id && company_id.trim() !== '') {
+        managerData.company_id = company_id;
+      }
 
       const manager = await fastify.prisma.propertyManager.create({
-        data: {
-          ...data,
-          created_by_user: request.user.email,
-          created_by: request.user.email,
-        },
+        data: managerData,
       });
 
       return reply.code(201).send(manager);
@@ -172,7 +179,7 @@ export default async function managerRoutes(fastify, options) {
     },
     handler: async (request, reply) => {
       const { id } = request.params;
-      const data = request.body;
+      const { company_id, ...data } = request.body;
 
       const existing = await fastify.prisma.propertyManager.findUnique({
         where: { id },
@@ -186,9 +193,15 @@ export default async function managerRoutes(fastify, options) {
         return reply.code(403).send({ error: 'Access denied' });
       }
 
+      // Only include company_id if it's a valid non-empty string
+      const updateData = { ...data };
+      if (company_id !== undefined) {
+        updateData.company_id = company_id && company_id.trim() !== '' ? company_id : null;
+      }
+
       const manager = await fastify.prisma.propertyManager.update({
         where: { id },
-        data,
+        data: updateData,
       });
 
       return manager;

@@ -115,7 +115,7 @@ export default async function salePropertyRoutes(fastify, options) {
       security: [{ bearerAuth: [] }],
       body: {
         type: 'object',
-        required: ['name', 'sale_price'],
+        required: ['name'],
         properties: {
           name: { type: 'string' },
           address: { type: 'string' },

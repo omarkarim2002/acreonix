@@ -10,20 +10,36 @@ export default async function messageRoutes(fastify, options) {
         type: 'object',
         properties: {
           recipient_id: { type: 'string' },
+          recipient_email: { type: 'string' },
+          sender_email: { type: 'string' },
           status: { type: 'string', enum: ['sent', 'delivered', 'read', 'failed'] },
+          is_read: { type: 'boolean' },
           page: { type: 'integer', minimum: 1, default: 1 },
           limit: { type: 'integer', minimum: 1, maximum: 200, default: 50 },
         },
       },
     },
     handler: async (request, reply) => {
-      const { recipient_id, status, page = 1, limit = 50 } = request.query;
+      const { recipient_id, recipient_email, sender_email, status, is_read, page = 1, limit = 50 } = request.query;
 
-      const where = {
-        created_by_user: request.user.email,
-        ...(recipient_id && { recipient_id }),
-        ...(status && { status }),
-      };
+      const where = {};
+      
+      // Allow filtering by recipient_email or recipient_id
+      if (recipient_email) {
+        where.recipient_email = recipient_email;
+      }
+      if (recipient_id) {
+        where.recipient_id = recipient_id;
+      }
+      if (sender_email) {
+        where.sender_email = sender_email;
+      }
+      if (status) {
+        where.status = status;
+      }
+      if (is_read !== undefined) {
+        where.is_read = is_read === 'true' || is_read === true;
+      }
 
       const [messages, total] = await Promise.all([
         fastify.prisma.message.findMany({

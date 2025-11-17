@@ -39,6 +39,7 @@ export default async function propertyRoutes(fastify, options) {
                   currency: { type: 'string' },
                   property_type: { type: 'string' },
                   status: { type: 'string' },
+                  created_by_user: { type: 'string' },
                   created_at: { type: 'string' },
                 },
               },
@@ -78,6 +79,9 @@ export default async function propertyRoutes(fastify, options) {
         ...(country && { country: { contains: country, mode: 'insensitive' } }),
       };
 
+      console.log('[Properties GET] User email:', request.user.email);
+      console.log('[Properties GET] Where clause:', JSON.stringify(where, null, 2));
+
       const [properties, total] = await Promise.all([
         fastify.prisma.property.findMany({
           where,
@@ -95,6 +99,8 @@ export default async function propertyRoutes(fastify, options) {
         }),
         fastify.prisma.property.count({ where }),
       ]);
+
+      console.log('[Properties GET] Found', properties.length, 'properties out of', total, 'total');
 
       return {
         data: properties,
@@ -264,6 +270,9 @@ export default async function propertyRoutes(fastify, options) {
       }
 
       const property = await fastify.prisma.property.create({ data });
+      
+      console.log('[Properties POST] Created property:', property.id, 'for user:', request.user.email);
+      
       return reply.code(201).send(property);
     },
   });

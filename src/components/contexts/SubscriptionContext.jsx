@@ -38,29 +38,25 @@ export const SubscriptionProvider = ({ children }) => {
         return;
       }
 
-      const subscriptions = await UserSubscription.filter({ user_email: user.email });
-      if (subscriptions.length > 0) {
-        const userSubscription = subscriptions[0];
+      // Use the /me endpoint to get current user's subscription
+      const userSubscription = await UserSubscription.getMe();
+      
+      // Check if trial has expired
+      if (userSubscription.subscription_status === 'trial' && userSubscription.trial_end_date) {
+        const trialEnd = new Date(userSubscription.trial_end_date);
+        const now = new Date();
         
-        // Check if trial has expired
-        if (userSubscription.subscription_status === 'trial' && userSubscription.trial_end_date) {
-          const trialEnd = new Date(userSubscription.trial_end_date);
-          const now = new Date();
-          
-          if (now > trialEnd) {
-            // Trial expired, update status
-            const updatedSub = await UserSubscription.update(userSubscription.id, {
-              subscription_status: 'inactive'
-            });
-            setSubscription(updatedSub);
-          } else {
-            setSubscription(userSubscription);
-          }
+        if (now > trialEnd) {
+          // Trial expired, update status
+          const updatedSub = await UserSubscription.update(userSubscription.id, {
+            subscription_status: 'inactive'
+          });
+          setSubscription(updatedSub);
         } else {
           setSubscription(userSubscription);
         }
       } else {
-        setSubscription(null);
+        setSubscription(userSubscription);
       }
     } catch (error) {
       console.error('Error loading subscription:', error);

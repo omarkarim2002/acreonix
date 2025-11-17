@@ -1,4 +1,5 @@
 import { PrismaClient } from '@prisma/client';
+import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
@@ -28,13 +29,15 @@ async function main() {
 
   // Ensure base user exists
   const baseUserEmail = 'seed.user@example.com';
+  const password_hash = await bcrypt.hash('password123', 10);
   const user = await prisma.user.upsert({
     where: { email: baseUserEmail },
-    update: {},
+    update: { password_hash },
     create: {
       email: baseUserEmail,
       full_name: 'Seed User',
-      role: 'user'
+      role: 'user',
+      password_hash
     }
   });
 

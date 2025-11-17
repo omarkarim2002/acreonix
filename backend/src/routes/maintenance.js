@@ -44,7 +44,7 @@ export default async function maintenanceRoutes(fastify, options) {
               select: { id: true, name: true, phone: true },
             },
             vendor: {
-              select: { id: true, name: true, company_name: true, phone: true },
+              select: { id: true, name: true, company: true, phone: true },
             },
           },
           orderBy: { created_at: 'desc' },

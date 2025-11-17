@@ -26,3 +26,11 @@ export async function logout() {
     await apiClient.post('/api/auth/logout', {}, { auth: true });
   } catch (_) {}
 }
+
+export async function forgotPassword({ email }) {
+  return apiClient.post('/api/auth/forgot-password', { email });
+}
+
+export async function resetPassword({ token, new_password }) {
+  return apiClient.post('/api/auth/reset-password', { token, new_password });
+}

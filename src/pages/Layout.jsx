@@ -1,11 +1,13 @@
 
 
 import React, { useState, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, Navigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
+// Base44 entity imports retained for non-auth features (messaging, tenant portal) during phased migration
 import { User } from "@/api/entities";
 import { TenantLogin } from "@/api/entities";
-import { Message } from "@/api/entities"; // Import Message entity
+import { Message } from "@/api/entities"; // messaging still uses legacy API
+import { useAuth } from '@/contexts/AuthContext.jsx';
 import { CurrencyProvider, useCurrency } from "@/components/contexts/CurrencyContext";
 import { CURRENCY_SYMBOLS } from "@/components/utils/currency";
 import { LanguageProvider, useLanguage } from "@/components/contexts/LanguageContext";
@@ -195,38 +197,36 @@ function NavLink({ item, currentPath, onToggleFavorite, isFavorited }) {
   const IconComponent = item.icon || MessageSquare; // Fallback icon
 
   return (
-    <SidebarMenuItem className="w-full">
-      <div className="flex items-center w-full">
-        <Link
-          to={createPageUrl(item.path)}
-          className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors duration-200 flex-1 ${
-            isActive
-              ? 'bg-blue-100 text-blue-700 shadow-sm'
-              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-800'
-          }`}
+    <div className="flex items-center w-full">
+      <Link
+        to={createPageUrl(item.path)}
+        className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors duration-200 flex-1 ${
+          isActive
+            ? 'bg-blue-100 text-blue-700 shadow-sm'
+            : 'text-slate-600 hover:bg-slate-100 hover:text-slate-800'
+        }`}
+      >
+        <IconComponent className="w-5 h-5" />
+        <span className="font-medium text-left">{t(item.translationKey) || item.name}</span>
+      </Link>
+      {onToggleFavorite && ( // Only show if onToggleFavorite is provided
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-8 w-8 ml-1"
+          onClick={(e) => {
+            e.stopPropagation(); // Prevent Link navigation
+            onToggleFavorite(item);
+          }}
         >
-          <IconComponent className="w-5 h-5" />
-          <span className="font-medium text-left">{t(item.translationKey) || item.name}</span>
-        </Link>
-        {onToggleFavorite && ( // Only show if onToggleFavorite is provided
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8 ml-1"
-            onClick={(e) => {
-              e.stopPropagation(); // Prevent Link navigation
-              onToggleFavorite(item);
-            }}
-          >
-            {isFavorited ? (
-              <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
-            ) : (
-              <StarOff className="w-4 h-4 text-slate-400 hover:text-yellow-500" />
-            )}
-          </Button>
-        )}
-      </div>
-    </SidebarMenuItem>
+          {isFavorited ? (
+            <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
+          ) : (
+            <StarOff className="w-4 h-4 text-slate-400 hover:text-yellow-500" />
+          )}
+        </Button>
+      )}
+    </div>
   );
 }
 
@@ -303,9 +303,8 @@ function NavGroup({ title, icon: Icon, items, currentPath, onToggleFavorite, fav
 
 function LayoutContent({ children, currentPageName }) {
   const location = useLocation();
-  const [currentUser, setCurrentUser] = useState(null);
+  const { user: authUser, isAuthenticated, logout, loading: authLoading } = useAuth();
   const [userRole, setUserRole] = useState('loading');
-  const [isLoading, setIsLoading] = useState(true);
   const [showMessaging, setShowMessaging] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const [favoriteItems, setFavoriteItems] = useState([]);
@@ -318,9 +317,16 @@ function LayoutContent({ children, currentPageName }) {
   const [selectedPropertyOwner, setSelectedPropertyOwner] = useState(null);
 
   useEffect(() => {
-    loadUserAndRole();
+    // In migration phase: derive role from backend auth user when available
+    if (!authLoading) {
+      if (!isAuthenticated) {
+        setUserRole('guest');
+      } else {
+        setUserRole(authUser?.role || 'user');
+      }
+    }
     loadFavorites();
-  }, []);
+  }, [authLoading, isAuthenticated, authUser]);
 
   const loadFavorites = () => {
     try {
@@ -372,35 +378,15 @@ function LayoutContent({ children, currentPageName }) {
     saveFavorites(newFavorites);
   };
 
-  const loadUserAndRole = async () => {
-    try {
-      const user = await User.me();
-      setCurrentUser(user);
-      
-      if (user.email === 'okarim424@gmail.com') {
-        setUserRole('super_admin');
-      } else {
-        // Now we need to check if they are a tenant
-        const tenantLogin = await TenantLogin.filter({ email: user.email });
-        if (tenantLogin.length > 0) {
-            setUserRole('tenant');
-        } else {
-            setUserRole(user.role || 'user');
-        }
-      }
-    } catch (error) {
-      console.error("User not authenticated or error loading user:", error);
-      setUserRole('guest');
-    }
-    setIsLoading(false);
-  };
+  // Legacy messaging still uses Base44 user to fetch unread counts; once messaging migrates, switch to backend
+  const legacyCurrentUserEmail = authUser?.email;
 
-  const loadUnreadMessages = async (user) => {
-    if (!user || !user.email) return;
+  const loadUnreadMessages = async (emailObj) => {
+    if (!emailObj || !emailObj.email) return;
     
     try {
       const unreadMessages = await Message.filter({
-        recipient_email: user.email,
+        recipient_email: emailObj.email,
         is_read: false,
       });
       setUnreadCount(unreadMessages.length);
@@ -432,11 +418,11 @@ function LayoutContent({ children, currentPageName }) {
   };
 
   useEffect(() => {
-    if (currentUser) {
+    if (legacyCurrentUserEmail) {
       // Initial load with enhanced error handling
       const initialLoad = async () => {
         try {
-          await loadUnreadMessages(currentUser);
+          await loadUnreadMessages({ email: legacyCurrentUserEmail });
         } catch (error) {
           console.warn('Initial message load failed, continuing without messages:', error);
         }
@@ -447,7 +433,7 @@ function LayoutContent({ children, currentPageName }) {
       // Set up polling with error handling
       const interval = setInterval(async () => {
         try {
-          await loadUnreadMessages(currentUser);
+          await loadUnreadMessages({ email: legacyCurrentUserEmail });
         } catch (error) {
           console.warn('Periodic message refresh failed:', error);
           // Don't clear the interval - just skip this refresh
@@ -457,19 +443,14 @@ function LayoutContent({ children, currentPageName }) {
       // Cleanup on component unmount
       return () => clearInterval(interval);
     }
-  }, [currentUser]);
+  }, [authUser, legacyCurrentUserEmail]);
 
   const handleLogout = async () => {
     try {
-      await User.logout();
-      window.location.href = '/';
+      await logout();
     } catch (error) {
       console.error("Error logging out:", error);
-      toast({
-        title: "Error",
-        description: "Failed to log out. Please try again.",
-        variant: "destructive"
-      });
+      toast({ title: "Error", description: "Failed to log out.", variant: "destructive" });
     }
   };
 
@@ -483,18 +464,14 @@ function LayoutContent({ children, currentPageName }) {
       .slice(0, 2);
   };
 
-  const isSuperAdmin = currentUser?.email === 'okarim424@gmail.com';
+  const isSuperAdmin = authUser?.email === 'okarim424@gmail.com';
 
-  if (isLoading || userRole === 'loading') {
+  if (authLoading || userRole === 'loading') {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
       </div>
     );
-  }
-  
-  if (currentPageName === "EmployeeLogin" || currentPageName === "EmployeeDashboard" || currentPageName === "PublicPropertyView") {
-      return children;
   }
 
   if (userRole === 'tenant') {
@@ -546,13 +523,14 @@ function LayoutContent({ children, currentPageName }) {
                 <SidebarMenu className="space-y-2">
                   {favoriteItems.length > 0 ? (
                     favoriteItems.map((item) => (
-                      <NavLink
-                        key={`fav-${item.path}`} // Unique key for favorites
-                        item={item} // Item from favoriteItems (has translationKey)
-                        currentPath={location.pathname}
-                        onToggleFavorite={toggleFavorite}
-                        isFavorited={true} // Always true for items in this list
-                      />
+                      <SidebarMenuItem key={`fav-${item.path}`}>
+                        <NavLink
+                          item={item} // Item from favoriteItems (has translationKey)
+                          currentPath={location.pathname}
+                          onToggleFavorite={toggleFavorite}
+                          isFavorited={true} // Always true for items in this list
+                        />
+                      </SidebarMenuItem>
                     ))
                   ) : (
                     <div className="text-center py-4 px-3 text-slate-500 text-sm">
@@ -681,7 +659,7 @@ function LayoutContent({ children, currentPageName }) {
                   </Select>
                 </div>
 
-                {currentUser ? (
+                {isAuthenticated && authUser ? (
                   <>
                     <Button
                       variant="outline"
@@ -703,7 +681,7 @@ function LayoutContent({ children, currentPageName }) {
                         <Button variant="ghost" className="relative h-10 w-10 rounded-full bg-slate-100 hover:bg-slate-200">
                           <Avatar className="h-10 w-10">
                             <AvatarFallback className="bg-gradient-to-r from-blue-500 to-purple-500 text-white">
-                              {getUserInitials(currentUser)}
+                              {getUserInitials(authUser)}
                             </AvatarFallback>
                           </Avatar>
                         </Button>
@@ -712,10 +690,10 @@ function LayoutContent({ children, currentPageName }) {
                         <DropdownMenuLabel className="font-normal">
                           <div className="flex flex-col space-y-1">
                             <p className="text-sm font-medium leading-none">
-                              {currentUser?.full_name || 'User'}
+                              {authUser?.full_name || 'User'}
                             </p>
                             <p className="text-xs leading-none text-slate-500">
-                              {currentUser?.email || 'user@example.com'}
+                              {authUser?.email || 'user@example.com'}
                             </p>
                           </div>
                         </DropdownMenuLabel>
@@ -753,14 +731,7 @@ function LayoutContent({ children, currentPageName }) {
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </>
-                ) : (
-                  <Button
-                    onClick={() => User.login()}
-                    className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500"
-                  >
-                    {t('signIn')}
-                  </Button>
-                )}
+                ) : null}
               </div>
             </div>
           </header>
@@ -770,14 +741,14 @@ function LayoutContent({ children, currentPageName }) {
           </div>
         </main>
 
-        {showMessaging && (
+        {showMessaging && isAuthenticated && authUser && (
           <QuickMessaging
-            currentUser={currentUser}
+            currentUser={authUser}
             onClose={() => setShowMessaging(false)}
             onMessageSent={() => {
               // Try to refresh unread count, but don't fail if it errors
               try {
-                loadUnreadMessages(currentUser);
+                loadUnreadMessages({ email: legacyCurrentUserEmail });
               } catch (error) {
                 console.error("Error refreshing messages after send:", error);
               } finally {

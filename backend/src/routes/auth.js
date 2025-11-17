@@ -301,4 +301,107 @@ export default async function authRoutes(fastify, options) {
       return { message: 'Logged out successfully' };
     },
   });
+
+  // Request password reset (generate reset token)
+  fastify.post('/forgot-password', {
+    schema: {
+      description: 'Request password reset',
+      tags: ['Auth'],
+      body: {
+        type: 'object',
+        required: ['email'],
+        properties: {
+          email: { type: 'string', format: 'email' },
+        },
+      },
+      response: {
+        200: {
+          type: 'object',
+          properties: {
+            message: { type: 'string' },
+          },
+        },
+      },
+    },
+    handler: async (request, reply) => {
+      const { email } = request.body;
+
+      const user = await fastify.prisma.user.findUnique({
+        where: { email },
+      });
+
+      // Always return success to prevent email enumeration
+      if (!user) {
+        return { message: 'If the email exists, a reset link will be sent' };
+      }
+
+      // Generate reset token (valid for 1 hour)
+      const resetToken = fastify.jwt.sign(
+        { id: user.id, email: user.email, type: 'password_reset' },
+        { expiresIn: '1h' }
+      );
+
+      // In production, send email with reset link
+      // For now, we'll just log it (or return it in development)
+      fastify.log.info(`Password reset token for ${email}: ${resetToken}`);
+
+      // TODO: Send email with reset link containing token
+      // const resetLink = `${process.env.FRONTEND_URL}/reset-password?token=${resetToken}`;
+
+      return { 
+        message: 'If the email exists, a reset link will be sent',
+        // In development, include token
+        ...(process.env.NODE_ENV !== 'production' && { token: resetToken })
+      };
+    },
+  });
+
+  // Reset password with token
+  fastify.post('/reset-password', {
+    schema: {
+      description: 'Reset password with reset token',
+      tags: ['Auth'],
+      body: {
+        type: 'object',
+        required: ['token', 'new_password'],
+        properties: {
+          token: { type: 'string' },
+          new_password: { type: 'string', minLength: 8 },
+        },
+      },
+      response: {
+        200: {
+          type: 'object',
+          properties: {
+            message: { type: 'string' },
+          },
+        },
+      },
+    },
+    handler: async (request, reply) => {
+      const { token, new_password } = request.body;
+
+      try {
+        // Verify reset token
+        const decoded = fastify.jwt.verify(token);
+
+        if (decoded.type !== 'password_reset') {
+          return reply.code(400).send({ error: 'Invalid reset token' });
+        }
+
+        // Hash new password
+        const new_password_hash = await bcrypt.hash(new_password, 10);
+
+        // Update password
+        await fastify.prisma.user.update({
+          where: { id: decoded.id },
+          data: { password_hash: new_password_hash },
+        });
+
+        return { message: 'Password reset successfully' };
+      } catch (error) {
+        return reply.code(400).send({ error: 'Invalid or expired reset token' });
+      }
+    },
+  });
 }

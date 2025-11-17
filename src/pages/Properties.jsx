@@ -1,6 +1,6 @@
 
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { base44 } from '@/api/base44Client';
+import { useState, useEffect, useMemo, useCallback } from 'react';
+// import { base44 } from '@/api/base44Client'; // Removed - using backend APIs
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 // Rental-related entities
@@ -122,7 +122,7 @@ export default function Properties() {
       }
       setShowRentalForm(false);
       setEditingRentalProperty(null);
-      loadRentalData();
+      await loadRentalData();
     } catch (error) {
       console.error("Error saving rental property:", error);
       toast({ title: 'Error', description: 'Failed to save the property.', variant: 'destructive' });
@@ -250,7 +250,7 @@ export default function Properties() {
   const assignmentMutation = useMutation({ mutationFn: (data) => SalesAssignment.create(data) });
   const deleteAssignmentMutation = useMutation({ mutationFn: (id) => SalesAssignment.delete(id) });
   const createTransactionMutation = useMutation({ mutationFn: (data) => Transaction.create(data) });
-  const updateOfferMutation = useMutation({ mutationFn: ({ id, data }) => base44.entities.SaleOffer.update(id, data) });
+  // const updateOfferMutation = useMutation({ mutationFn: ({ id, data }) => SaleOffer.update(id, data) }); // TODO: Implement SaleOffer API
   const deleteSalePropertyMutation = useMutation({
     mutationFn: (id) => SaleProperty.delete(id),
     onSuccess: () => {
@@ -373,7 +373,9 @@ export default function Properties() {
         sale_property_id: sellingProperty.id, transaction_context: 'sale', type: 'income', category: 'sale_proceeds', description: `Sale of property: ${sellingProperty.name}`, amount: parseFloat(saleDetails.sold_price), date: saleDetails.sold_date, currency: saleDetails.currency, payment_method: saleDetails.payment_method, status: saleDetails.transaction_status, created_by_user: currentUser?.email,
       });
       if (acceptedOffer) {
-        await updateOfferMutation.mutateAsync({ id: acceptedOffer.id, data: { status: 'accepted' } });
+        // TODO: Implement SaleOffer.update API
+        // await updateOfferMutation.mutateAsync({ id: acceptedOffer.id, data: { status: 'accepted' } });
+        console.log('Offer accepted:', acceptedOffer.id);
       }
       toast({ title: "Sale Finalized!" });
       setSellingProperty(null);

@@ -1,6 +1,14 @@
 /* eslint-disable react-refresh/only-export-components, react/prop-types */
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
-import { login as apiLogin, register as apiRegister, me as apiMe, logout as apiLogout } from '../api/auth';
+import { 
+  login as apiLogin, 
+  register as apiRegister, 
+  me as apiMe, 
+  logout as apiLogout,
+  changePassword as apiChangePassword,
+  forgotPassword as apiForgotPassword,
+  resetPassword as apiResetPassword 
+} from '../api/auth';
 
 const AuthContext = createContext(null);
 
@@ -64,6 +72,21 @@ export function AuthProvider({ children }) {
     setUser(null);
   }, []);
 
+  const changePassword = useCallback(async ({ current_password, new_password }) => {
+    setError(null);
+    return apiChangePassword({ current_password, new_password });
+  }, []);
+
+  const forgotPassword = useCallback(async ({ email }) => {
+    setError(null);
+    return apiForgotPassword({ email });
+  }, []);
+
+  const resetPassword = useCallback(async ({ token, new_password }) => {
+    setError(null);
+    return apiResetPassword({ token, new_password });
+  }, []);
+
   const value = {
     user,
     token,
@@ -73,6 +96,9 @@ export function AuthProvider({ children }) {
     login,
     register,
     logout,
+    changePassword,
+    forgotPassword,
+    resetPassword,
     setError,
   };
 

@@ -38,10 +38,14 @@ export default async function salesManagerRoutes(fastify, options) {
           take: limit,
           include: {
             company: {
-              select: { id: true, name: true },
+              select: { id: true, company_name: true },
             },
-            sale_properties: {
-              select: { id: true, name: true, sale_price: true, status: true },
+            assignments: {
+              include: {
+                property: {
+                  select: { id: true, address: true, listing_price: true, status: true },
+                },
+              },
             },
           },
           orderBy: { created_at: 'desc' },
@@ -127,14 +131,47 @@ export default async function salesManagerRoutes(fastify, options) {
       },
     },
     handler: async (request, reply) => {
-      const data = request.body;
+      const { 
+        company_id, 
+        experience_years, 
+        languages, 
+        bio, 
+        profile_image_url, 
+        social_media, 
+        certifications,
+        ...data 
+      } = request.body;
+
+      // Map frontend fields to backend schema
+      const managerData = {
+        ...data,
+        created_by_user: request.user.email,
+        created_by: request.user.email,
+      };
+
+      // Handle field name mapping
+      if (experience_years !== undefined) {
+        managerData.years_experience = experience_years;
+      }
+
+      // Store extra fields in custom_fields
+      const customFields = { ...data.custom_fields };
+      if (languages) customFields.languages = languages;
+      if (bio) customFields.bio = bio;
+      if (profile_image_url) customFields.profile_image_url = profile_image_url;
+      if (social_media) customFields.social_media = social_media;
+      if (certifications) customFields.certifications = certifications;
+      
+      if (Object.keys(customFields).length > 0) {
+        managerData.custom_fields = customFields;
+      }
+
+      if (company_id && company_id.trim() !== '') {
+        managerData.company_id = company_id;
+      }
 
       const manager = await fastify.prisma.salesManager.create({
-        data: {
-          ...data,
-          created_by_user: request.user.email,
-          created_by: request.user.email,
-        },
+        data: managerData,
       });
 
       return reply.code(201).send(manager);
@@ -172,7 +209,16 @@ export default async function salesManagerRoutes(fastify, options) {
     },
     handler: async (request, reply) => {
       const { id } = request.params;
-      const data = request.body;
+      const { 
+        company_id, 
+        experience_years, 
+        languages, 
+        bio, 
+        profile_image_url, 
+        social_media, 
+        certifications,
+        ...data 
+      } = request.body;
 
       const existing = await fastify.prisma.salesManager.findUnique({
         where: { id },
@@ -186,9 +232,32 @@ export default async function salesManagerRoutes(fastify, options) {
         return reply.code(403).send({ error: 'Access denied' });
       }
 
+      // Map frontend fields to backend schema
+      const updateData = { ...data };
+
+      // Handle field name mapping
+      if (experience_years !== undefined) {
+        updateData.years_experience = experience_years;
+      }
+
+      // Store extra fields in custom_fields
+      if (languages || bio || profile_image_url || social_media || certifications) {
+        const customFields = { ...(existing.custom_fields || {}) };
+        if (languages !== undefined) customFields.languages = languages;
+        if (bio !== undefined) customFields.bio = bio;
+        if (profile_image_url !== undefined) customFields.profile_image_url = profile_image_url;
+        if (social_media !== undefined) customFields.social_media = social_media;
+        if (certifications !== undefined) customFields.certifications = certifications;
+        updateData.custom_fields = customFields;
+      }
+
+      if (company_id !== undefined) {
+        updateData.company_id = company_id && company_id.trim() !== '' ? company_id : null;
+      }
+
       const manager = await fastify.prisma.salesManager.update({
         where: { id },
-        data,
+        data: updateData,
       });
 
       return manager;

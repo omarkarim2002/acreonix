@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -6,6 +6,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Loader2, Building2, AlertCircle } from 'lucide-react';
 import { createPageUrl } from '@/utils';
 import { useAuth } from '@/contexts/AuthContext.jsx';
+import { Link } from 'react-router-dom';
 
 export default function EmployeeLogin() {
     const { login } = useAuth();
@@ -168,7 +169,12 @@ export default function EmployeeLogin() {
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-sm font-medium text-slate-700">Password</label>
+                            <div className="flex justify-between items-center">
+                                <label className="text-sm font-medium text-slate-700">Password</label>
+                                <Link to="/ForgotPassword" className="text-xs text-blue-600 hover:underline">
+                                    Forgot password?
+                                </Link>
+                            </div>
                             <Input
                                 type="password"
                                 placeholder="Enter your password"
@@ -194,7 +200,13 @@ export default function EmployeeLogin() {
                         </Button>
                     </form>
 
-                    <div className="mt-6 text-center">
+                    <div className="mt-6 text-center space-y-2">
+                        <p className="text-sm text-slate-500">
+                            Don't have an account?{' '}
+                            <Link to="/EmployeeRegister" className="text-blue-600 hover:underline">
+                                Register here
+                            </Link>
+                        </p>
                         <p className="text-sm text-slate-500">
                             Need help? Contact your administrator
                         </p>

@@ -52,7 +52,6 @@ export default async function transactionRoutes(fastify, options) {
         fastify.prisma.transaction.findMany({
           where,
           skip: (page - 1) * limit,
-         source_lease_id: { type: 'string' },
           take: limit,
           include: {
             property: {
@@ -74,7 +73,7 @@ export default async function transactionRoutes(fastify, options) {
         data: transactions,
         pagination: {
           page,
-        ...(source_lease_id && { source_lease_id }),
+          limit,
           total,
           totalPages: Math.ceil(total / limit),
         },
@@ -156,12 +155,29 @@ export default async function transactionRoutes(fastify, options) {
     handler: async (request, reply) => {
       const data = request.body;
 
+      // Convert date string to ISO DateTime if needed
+      const transactionData = {
+        ...data,
+        date: data.date ? new Date(data.date).toISOString() : new Date().toISOString(),
+        created_by_user: request.user.email,
+        created_by: request.user.email,
+      };
+
+      // Filter out empty string values for optional foreign keys
+      if (transactionData.property_id === '') delete transactionData.property_id;
+      if (transactionData.tenant_id === '') delete transactionData.tenant_id;
+      if (transactionData.lease_id === '') delete transactionData.lease_id;
+      if (transactionData.sale_property_id === '') delete transactionData.sale_property_id;
+      if (transactionData.finance_account_id === '') delete transactionData.finance_account_id;
+      if (transactionData.source_lease_id === '') delete transactionData.source_lease_id;
+
+      // Convert empty strings to null for optional fields
+      if (transactionData.cheque_due_date === '') delete transactionData.cheque_due_date;
+      if (transactionData.reference_number === '') transactionData.reference_number = null;
+      if (transactionData.notes === '') transactionData.notes = null;
+
       const transaction = await fastify.prisma.transaction.create({
-        data: {
-          ...data,
-          created_by_user: request.user.email,
-          created_by: request.user.email,
-        },
+        data: transactionData,
       });
 
       return reply.code(201).send(transaction);
@@ -216,9 +232,39 @@ export default async function transactionRoutes(fastify, options) {
         return reply.code(403).send({ error: 'Access denied' });
       }
 
+      // Convert date string to ISO DateTime if provided
+      const updateData = { ...data };
+      if (updateData.date) {
+        updateData.date = new Date(updateData.date).toISOString();
+      }
+      if (updateData.cheque_due_date && updateData.cheque_due_date !== '') {
+        updateData.cheque_due_date = new Date(updateData.cheque_due_date).toISOString();
+      }
+
+      // Filter out empty string values for optional foreign keys
+      if (updateData.property_id === '') updateData.property_id = null;
+      if (updateData.tenant_id === '') updateData.tenant_id = null;
+      if (updateData.lease_id === '') updateData.lease_id = null;
+      if (updateData.sale_property_id === '') updateData.sale_property_id = null;
+      if (updateData.finance_account_id === '') updateData.finance_account_id = null;
+
+      // Remove empty string date fields
+      if (updateData.cheque_due_date === '') delete updateData.cheque_due_date;
+      if (updateData.payment_method === '') delete updateData.payment_method;
+      
+      // Remove fields that shouldn't be updated
+      delete updateData.property;
+      delete updateData.tenant;
+      delete updateData.lease;
+      delete updateData.created_at;
+      delete updateData.updated_at;
+      delete updateData.created_by;
+      delete updateData.created_by_user;
+      delete updateData.id;
+
       const transaction = await fastify.prisma.transaction.update({
         where: { id },
-        data,
+        data: updateData,
       });
 
       return transaction;

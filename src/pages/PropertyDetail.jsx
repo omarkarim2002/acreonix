@@ -109,11 +109,7 @@ export default function PropertyDetail() {
     const loadTransactions = useCallback(async (propertyId) => {
         setTransactionsLoading(true);
         try {
-            const transactionsData = await Transaction.filter(
-                { property_id: propertyId },
-                '-date',
-                10 // Load last 10 transactions
-            );
+            const transactionsData = await Transaction.list({ property_id: propertyId });
             setTransactions(transactionsData || []);
         } catch (error) {
             console.error("Error loading transactions:", error);
@@ -128,15 +124,15 @@ export default function PropertyDetail() {
             setCurrentUser(user);
 
             const [propertyData, ownersData, buildingsData, managersData, tenantsData, allTenantsData] = await Promise.all([
-                Property.filter({ id: propertyId }),
+                Property.get(propertyId),
                 PropertyOwner.list(),
                 Building.list(),
                 PropertyManager.list(),
-                Tenant.filter({ property_id: propertyId }),
+                Tenant.list({ property_id: propertyId }),
                 Tenant.list(), // For the transaction form
             ]);
 
-            if (propertyData.length === 0) {
+            if (!propertyData) {
                 toast({
                     title: "Property not found",
                     description: "The requested property could not be found.",
@@ -146,7 +142,7 @@ export default function PropertyDetail() {
                 return;
             }
 
-            const prop = propertyData[0];
+            const prop = propertyData;
             setProperty(prop);
             
             // Initialize form data with consistent structure for editing
