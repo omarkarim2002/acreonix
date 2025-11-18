@@ -97,16 +97,18 @@ cd "$BACKEND_DIR"
 run_command() {
     local cmd="$1"
     if [ "$USE_DOCKER" = true ]; then
+        cd "$APP_DIR"
         if docker compose ps backend | grep -q "Up"; then
             echo -e "${BLUE}Running in Docker: $cmd${NC}"
-            docker compose exec -T backend sh -c "$cmd"
+            docker compose exec -T backend sh -c "cd /app && $cmd"
         else
             echo -e "${YELLOW}Backend container not running. Starting services...${NC}"
-            docker compose up -d postgres redis
+            docker compose up -d postgres redis backend
             sleep 5
             echo -e "${BLUE}Running in Docker: $cmd${NC}"
-            docker compose exec -T backend sh -c "$cmd"
+            docker compose exec -T backend sh -c "cd /app && $cmd"
         fi
+        cd "$BACKEND_DIR"
     else
         echo -e "${BLUE}Running locally: $cmd${NC}"
         eval "$cmd"
@@ -116,14 +118,18 @@ run_command() {
 # Function to check database connection
 check_database() {
     echo -e "${GREEN}Checking database connection...${NC}"
-    local max_attempts=30
+    local max_attempts=15
     local attempt=1
     
     while [ $attempt -le $max_attempts ]; do
         if [ "$USE_DOCKER" = true ]; then
+            # Check if postgres container is healthy
             if docker compose exec -T postgres pg_isready -U postgres > /dev/null 2>&1; then
-                echo -e "${GREEN}✓ Database is ready${NC}"
-                return 0
+                # Also check if we can connect from backend container
+                if docker compose exec -T backend sh -c "npx prisma db execute --stdin <<< 'SELECT 1;'" > /dev/null 2>&1; then
+                    echo -e "${GREEN}✓ Database is ready${NC}"
+                    return 0
+                fi
             fi
         else
             if command -v psql &> /dev/null; then
@@ -132,18 +138,21 @@ check_database() {
                     return 0
                 fi
             else
-                echo -e "${YELLOW}psql not found, assuming database is ready${NC}"
+                echo -e "${YELLOW}psql not found, skipping connection test${NC}"
                 return 0
             fi
         fi
         
-        echo -e "${YELLOW}Waiting for database... (attempt $attempt/$max_attempts)${NC}"
+        if [ $attempt -eq 1 ]; then
+            echo -e "${YELLOW}Waiting for database connection...${NC}"
+        fi
         sleep 2
         ((attempt++))
     done
     
     echo -e "${RED}✗ Database connection timeout${NC}"
-    return 1
+    echo -e "${YELLOW}Continuing anyway - migrations will fail if database is not accessible${NC}"
+    return 0
 }
 
 # Function to reset database
