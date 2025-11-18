@@ -41,7 +41,58 @@ chmod +x deploy-install.sh
 sudo ./deploy-install.sh
 ```
 
-### 2. `deploy-update.sh` - Update and Restart
+### 2. `setup-database.sh` - Database Setup
+
+This script handles complete database initialization with migrations and seed data.
+
+**What it does:**
+- Checks database connectivity
+- Installs dependencies
+- Generates Prisma client
+- Runs database migrations
+- Seeds initial data
+- Verifies database setup
+- Works with Docker or local setup
+
+**Usage:**
+
+```bash
+# Run migrations and seed data (default)
+./setup-database.sh
+
+# Reset database and start fresh (WARNING: deletes all data)
+./setup-database.sh --reset
+
+# Only run migrations (skip seeding)
+./setup-database.sh --skip-seed
+
+# Only seed data (skip migrations)
+./setup-database.sh --skip-migration
+
+# Run on local machine without Docker
+./setup-database.sh --no-docker
+
+# Show help
+./setup-database.sh --help
+```
+
+**Examples:**
+
+```bash
+# Fresh installation
+./setup-database.sh
+
+# Development reset
+./setup-database.sh --reset
+
+# Production deployment (migrations only)
+./setup-database.sh --skip-seed
+
+# Local development
+cd backend && ../setup-database.sh --no-docker
+```
+
+### 3. `deploy-update.sh` - Update and Restart
 
 This script pulls the latest code from the main branch and restarts services.
 
@@ -66,6 +117,9 @@ sudo ./deploy-update.sh
 
 # Or if configured with systemd
 sudo systemctl restart acreonix
+
+# After pulling updates, if database schema changed
+./setup-database.sh --skip-seed
 ```
 
 ## Manual Deployment Steps
@@ -243,6 +297,28 @@ Password: password123
 - **Frontend:** http://your-domain.com (or http://server-ip:5173)
 - **Backend API:** http://your-domain.com/api (or http://server-ip:3001)
 - **API Docs:** http://your-domain.com/docs (or http://server-ip:3001/docs)
+
+### Database Management
+
+```bash
+# Setup fresh database
+./setup-database.sh
+
+# Reset and reseed database
+./setup-database.sh --reset
+
+# Run migrations after pulling updates
+./setup-database.sh --skip-seed
+
+# Open Prisma Studio (database GUI)
+cd backend && npx prisma studio
+
+# View migration status
+cd backend && npx prisma migrate status
+
+# Create new migration
+cd backend && npx prisma migrate dev --name your_migration_name
+```
 
 ### Useful Commands
 
