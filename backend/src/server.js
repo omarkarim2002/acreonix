@@ -96,12 +96,8 @@ await fastify.register(swagger, {
     },
     servers: [
       {
-        url: 'http://localhost:3001',
-        description: 'Development server',
-      },
-      {
-        url: 'https://api.acreonix.com',
-        description: 'Production server',
+        url: process.env.BACKEND_URL || `http://${process.env.HOST || 'localhost'}:${process.env.PORT || 3001}`,
+        description: process.env.NODE_ENV === 'production' ? 'Production server' : 'Development server',
       },
     ],
     components: {

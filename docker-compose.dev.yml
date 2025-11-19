@@ -49,11 +49,15 @@ services:
       redis:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgresql://acreonix:acreonix_secure_password@postgres:5432/acreonix_db
-      JWT_SECRET: ${JWT_SECRET:-your-super-secret-jwt-key-change-in-production}
+      environment:
+      DATABASE_URL: postgresql://acreonix:acreonix_secure_password@postgres:5432/acreonix_db?schema=public
+      JWT_SECRET: acreonix-jwt-secret-development-key-2024
       NODE_ENV: development
       PORT: 3001
       HOST: 0.0.0.0
+      BACKEND_URL: http://localhost:3001
+      REDIS_URL: redis://redis:6379
+      CORS_ORIGIN: http://localhost:5173
     ports:
       - "3001:3001"
     volumes:

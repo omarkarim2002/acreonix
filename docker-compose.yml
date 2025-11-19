@@ -47,12 +47,11 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+    env_file:
+      - ./backend/.env
     environment:
       DATABASE_URL: postgresql://acreonix:acreonix_secure_password@postgres:5432/acreonix_db
-      JWT_SECRET: ${JWT_SECRET:-your-super-secret-jwt-key-change-in-production}
-      NODE_ENV: ${NODE_ENV:-production}
-      PORT: 3001
-      HOST: 0.0.0.0
+      REDIS_URL: redis://redis:6379
     ports:
       - "3001:3001"
     volumes:
